@@ -1,0 +1,20 @@
+classic TRACK 8 matches
+29 of 29 1.2841485025354842 mean error [
+  24, 24, 25, 25,
+  25, 25, 25, 25
+]
+desk TRACK 8 matches
+29 of 29 0.9765849255690344 mean error [
+  45, 45, 45, 44,
+  45, 45, 46, 46
+]
+arabic TRACK 10 matches
+29 of 29 0.8402165172956116 mean error [
+  25, 24, 24, 25,
+  24, 25, 25, 24
+]
+bend TRACK 10 matches
+29 of 29 0.8827179319126316 mean error [
+  52, 51, 49, 49,
+  50, 50, 52, 52
+]

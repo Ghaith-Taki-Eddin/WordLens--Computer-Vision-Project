@@ -1,0 +1,14 @@
+test,PSNR_dB,filter_ms,NCC_correct,enhanced_correct
+noise_input,23.54,,100,100
+noise_Gaussian,25.24,0.144,100,100
+noise_median,24.15,0.242,91,87
+noise_bilateral,33.1,1.811,100,100
+gradient_otsu,,,50,50
+gradient_adaptive,,,100,100
+blur_3,,,100,100
+blur_5,,,97,97
+blur_7,,,91,91
+blur_9,,,74,74
+blur_11,,,44,45
+blur_13,,,23,24
+blur_15,,,16,17

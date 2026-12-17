@@ -1,0 +1,124 @@
+[
+  {
+    "id": "classic",
+    "lang": "en",
+    "free": false,
+    "truth": [
+      "ELSBKQGBCN",
+      "NGCHCERNBS",
+      "DHDUUSRBSS",
+      "MBHEBRMNEJ",
+      "CAMERAROEN",
+      "PERDTESIJL",
+      "IRVRTFDSSS",
+      "XUILGLDIRW",
+      "EXICSBTVGP",
+      "LFVRRENROC"
+    ],
+    "words": [
+      "CAMERA",
+      "PIXEL",
+      "KERNEL",
+      "FILTER",
+      "CORNER",
+      "VISION",
+      "MATRIX",
+      "EDGE",
+      "ROBOT"
+    ]
+  },
+  {
+    "id": "desk",
+    "lang": "en",
+    "free": false,
+    "truth": [
+      "MQLEXVGIOCAH",
+      "TOADICWPNOAQ",
+      "UXNSCLYBGRZB",
+      "SLIVFATGXNLS",
+      "YOLSJVMKSECP",
+      "NFWPSEZEORVU",
+      "FFZFRKGVRXQL",
+      "GLEXIPSDIADE",
+      "CDNBSISREISN",
+      "KDLJRJTYORGR",
+      "IEDTZADWZPHE",
+      "KREXMFILTERK"
+    ],
+    "words": [
+      "CAMERA",
+      "PIXEL",
+      "KERNEL",
+      "FILTER",
+      "CORNER",
+      "VISION",
+      "MATRIX",
+      "EDGE",
+      "ROBOT"
+    ]
+  },
+  {
+    "id": "arabic",
+    "lang": "ar",
+    "free": false,
+    "truth": [
+      "ظكغششنباتك",
+      "ضيقكملقثمش",
+      "ضزحهكسردمش",
+      "شختسمشنمدع",
+      "جكفربقروغك",
+      "كحزصصبطملع",
+      "هقزيتوصزتص",
+      "لحشثفبابضغ",
+      "وشجرحبتذكم",
+      "شلمزهلبجعث"
+    ],
+    "words": [
+      "كتاب",
+      "قلم",
+      "مدرس",
+      "شمس",
+      "ورق",
+      "علم",
+      "صوت",
+      "ضباب",
+      "بحر",
+      "جبل"
+    ]
+  },
+  {
+    "id": "bend",
+    "lang": "en",
+    "free": true,
+    "truth": [
+      "UYGFUVNDVNDDKRKV",
+      "ACAYGVPITOYKEVDY",
+      "VDMEIDKXEFMWRNCZ",
+      "GNRRAHVPLIRRIELG",
+      "UWIPMGNDMDGGAJSQ",
+      "UFIUCICOMLJVIOQJ",
+      "TQLTVGIRNZVVSIOU",
+      "GLUERPJLERTWUONV",
+      "RWLLGVEIBNPOOFJI",
+      "RMALZREDINFRONNI",
+      "NETRUQSGEQCHBOVM",
+      "IJCIXSDUUBXQPTTL",
+      "UUPNMAQAWKQXXGHL",
+      "KLIVEJCAIGYVULKB",
+      "IUGHDERMEOWZDHNL",
+      "BPRTYYGKRAKLVCWV"
+    ],
+    "words": [
+      "CAMERA",
+      "PIXEL",
+      "KERNEL",
+      "FILTER",
+      "CORNER",
+      "VISION",
+      "MATRIX",
+      "EDGE",
+      "ROBOT",
+      "LIGHT"
+    ]
+  }
+]

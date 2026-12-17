@@ -1,0 +1,8 @@
+CAT
+SUN
+MAP
+SKY
+DOG
+SEA
+KEY
+CAR

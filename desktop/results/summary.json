@@ -1,0 +1,18 @@
+{
+  "frames": 204,
+  "median_processing_fps": 137.0,
+  "p95_processing_ms": 8.71,
+  "detections": 11,
+  "stable_detections": 1,
+  "stable_frames": 24,
+  "searches": 2,
+  "reads": 6,
+  "median_corner_px": 0.897,
+  "p95_corner_px": 1.456,
+  "tracked_while_covered": 36,
+  "exact_quarter_masks": 36,
+  "covered_frames": 36,
+  "final_correct": 144,
+  "opencv": "5.0.0",
+  "numpy": "2.5.4"
+}

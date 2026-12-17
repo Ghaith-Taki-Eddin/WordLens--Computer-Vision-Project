@@ -1,0 +1,98 @@
+{
+  "ar_exact": 10,
+  "ar_perfect": true,
+  "bent_perfect": true,
+  "b1": {
+    "dotted_cells": 51,
+    "first_perfect_dots": 24,
+    "arabic": {
+      "correct": 2063,
+      "read": 2200,
+      "confusions": [
+        [
+          31,
+          "ش",
+          "ض"
+        ],
+        [
+          23,
+          "ب",
+          "ص"
+        ],
+        [
+          11,
+          "ي",
+          "ر"
+        ],
+        [
+          9,
+          "ض",
+          "ص"
+        ],
+        [
+          8,
+          "غ",
+          "ع"
+        ],
+        [
+          7,
+          "ك",
+          "و"
+        ]
+      ]
+    },
+    "english": {
+      "correct": 2180,
+      "read": 2200,
+      "confusions": [
+        [
+          7,
+          "G",
+          "O"
+        ],
+        [
+          5,
+          "M",
+          "N"
+        ],
+        [
+          3,
+          "B",
+          "O"
+        ],
+        [
+          3,
+          "B",
+          "D"
+        ],
+        [
+          1,
+          "M",
+          "W"
+        ],
+        [
+          1,
+          "D",
+          "O"
+        ]
+      ]
+    }
+  },
+  "b2": {
+    "trials": 500,
+    "median_ms": 0.188417,
+    "p95_ms": 0.20644194999999996,
+    "path_counts": {
+      "CAMERA": 2,
+      "PIXEL": 1,
+      "KERNEL": 2,
+      "FILTER": 1,
+      "CORNER": 1,
+      "VISION": 4,
+      "MATRIX": 1,
+      "EDGE": 4,
+      "ROBOT": 2,
+      "LIGHT": 1
+    }
+  }
+}

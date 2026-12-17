@@ -1,0 +1,1 @@
+Offline payload passed startup, RTL, switching puzzles, path cycling, 13 lab modes, letter inspector, simulated media, pause and close.

@@ -1,0 +1,670 @@
+{
+  "board": [
+    "UYGFUVNDVNDDKRKV",
+    "ACAYGVPITOYKEVDY",
+    "VDMEIDKXEFMWRNCZ",
+    "GNRRAHVPLIRRIELG",
+    "UWIPMGNDMDGGAJSQ",
+    "UFIUCICOMLJVIOQJ",
+    "TQLTVGIRNZVVSIOU",
+    "GLUERPJLERTWUONV",
+    "RWLLGVEIBNPOOFJI",
+    "RMALZREDINFRONNI",
+    "NETRUQSGEQCHBOVM",
+    "IJCIXSDUUBXQPTTL",
+    "UUPNMAQAWKQXXGHL",
+    "KLIVEJCAIGYVULKB",
+    "IUGHDERMEOWZDHNL",
+    "BPRTYYGKRAKLVCWV"
+  ],
+  "words": {
+    "CAMERA": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            1,
+            1
+          ],
+          "cells": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            13,
+            6
+          ],
+          "cells": [
+            [
+              13,
+              6
+            ],
+            [
+              13,
+              7
+            ],
+            [
+              14,
+              7
+            ],
+            [
+              14,
+              8
+            ],
+            [
+              15,
+              8
+            ],
+            [
+              15,
+              9
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "PIXEL": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            1,
+            6
+          ],
+          "cells": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              3,
+              8
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "KERNEL": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            0,
+            12
+          ],
+          "cells": [
+            [
+              0,
+              12
+            ],
+            [
+              1,
+              12
+            ],
+            [
+              2,
+              12
+            ],
+            [
+              2,
+              13
+            ],
+            [
+              3,
+              13
+            ],
+            [
+              3,
+              14
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            1,
+            11
+          ],
+          "cells": [
+            [
+              1,
+              11
+            ],
+            [
+              1,
+              12
+            ],
+            [
+              2,
+              12
+            ],
+            [
+              2,
+              13
+            ],
+            [
+              3,
+              13
+            ],
+            [
+              3,
+              14
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "FILTER": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            5,
+            1
+          ],
+          "cells": [
+            [
+              5,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              7,
+              4
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "CORNER": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            5,
+            6
+          ],
+          "cells": [
+            [
+              5,
+              6
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "VISION": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            5,
+            11
+          ],
+          "cells": [
+            [
+              5,
+              11
+            ],
+            [
+              5,
+              12
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              6,
+              13
+            ],
+            [
+              6,
+              14
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            5,
+            11
+          ],
+          "cells": [
+            [
+              5,
+              11
+            ],
+            [
+              5,
+              12
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              6,
+              13
+            ],
+            [
+              7,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            6,
+            11
+          ],
+          "cells": [
+            [
+              6,
+              11
+            ],
+            [
+              5,
+              12
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              6,
+              13
+            ],
+            [
+              6,
+              14
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            6,
+            11
+          ],
+          "cells": [
+            [
+              6,
+              11
+            ],
+            [
+              5,
+              12
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              6,
+              13
+            ],
+            [
+              7,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "MATRIX": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            9,
+            1
+          ],
+          "cells": [
+            [
+              9,
+              1
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              10,
+              2
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              11,
+              4
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "EDGE": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            8,
+            6
+          ],
+          "cells": [
+            [
+              8,
+              6
+            ],
+            [
+              9,
+              7
+            ],
+            [
+              10,
+              7
+            ],
+            [
+              9,
+              6
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            8,
+            6
+          ],
+          "cells": [
+            [
+              8,
+              6
+            ],
+            [
+              9,
+              7
+            ],
+            [
+              10,
+              7
+            ],
+            [
+              10,
+              8
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            9,
+            6
+          ],
+          "cells": [
+            [
+              9,
+              6
+            ],
+            [
+              9,
+              7
+            ],
+            [
+              10,
+              7
+            ],
+            [
+              10,
+              8
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            10,
+            8
+          ],
+          "cells": [
+            [
+              10,
+              8
+            ],
+            [
+              9,
+              7
+            ],
+            [
+              10,
+              7
+            ],
+            [
+              9,
+              6
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "ROBOT": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            9,
+            11
+          ],
+          "cells": [
+            [
+              9,
+              11
+            ],
+            [
+              9,
+              12
+            ],
+            [
+              10,
+              12
+            ],
+            [
+              10,
+              13
+            ],
+            [
+              11,
+              13
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        },
+        {
+          "start": [
+            9,
+            11
+          ],
+          "cells": [
+            [
+              9,
+              11
+            ],
+            [
+              9,
+              12
+            ],
+            [
+              10,
+              12
+            ],
+            [
+              10,
+              13
+            ],
+            [
+              11,
+              14
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    },
+    "LIGHT": {
+      "status": "exact",
+      "paths": [
+        {
+          "start": [
+            13,
+            1
+          ],
+          "cells": [
+            [
+              13,
+              1
+            ],
+            [
+              13,
+              2
+            ],
+            [
+              14,
+              2
+            ],
+            [
+              14,
+              3
+            ],
+            [
+              15,
+              3
+            ]
+          ],
+          "direction": null,
+          "changed": []
+        }
+      ]
+    }
+  }
+}

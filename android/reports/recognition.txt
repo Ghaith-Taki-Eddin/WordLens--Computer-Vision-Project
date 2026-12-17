@@ -1,0 +1,17 @@
+classic 0° 100 letters, 8 exact words
+classic 90° 100 letters, 8 exact words
+classic 180° 100 letters, 8 exact words
+classic 270° 100 letters, 8 exact words
+desk 0° 144 letters, 8 exact words
+desk 90° 144 letters, 8 exact words
+desk 180° 144 letters, 8 exact words
+desk 270° 144 letters, 8 exact words
+arabic 0° 100 letters, 10 exact words
+arabic 90° 100 letters, 10 exact words
+arabic 180° 100 letters, 10 exact words
+arabic 270° 100 letters, 10 exact words
+bend 0° 256 letters, 10 exact words
+bend 90° 256 letters, 10 exact words
+bend 180° 256 letters, 10 exact words
+bend 270° 256 letters, 10 exact words
+Blank rejection, turns, no reuse, tentative readings, morphology, components and RANSAC passed.

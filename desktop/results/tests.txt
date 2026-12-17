@@ -1,0 +1,30 @@
+test_arabic_letters_and_dots (test_extensions.Bonus.test_arabic_letters_and_dots) ... ok
+test_complete_paths (test_extensions.Bonus.test_complete_paths) ... ok
+test_cycle_without_rereading (test_extensions.Bonus.test_cycle_without_rereading) ... ok
+test_rtl_and_rotation (test_extensions.Bonus.test_rtl_and_rotation) ... ok
+test_shared_prefix_and_no_reuse (test_extensions.Bonus.test_shared_prefix_and_no_reuse) ... ok
+test_against_opencv (test_extensions.MakeUp.test_against_opencv) ... ok
+test_connectivity (test_extensions.MakeUp.test_connectivity) ... ok
+test_exact_and_degenerate (test_extensions.MakeUp.test_exact_and_degenerate) ... ok
+test_ncc (test_extensions.MakeUp.test_ncc) ... ok
+test_only_numpy (test_extensions.MakeUp.test_only_numpy) ... ok
+test_rgb_warp_and_border (test_extensions.MakeUp.test_rgb_warp_and_border) ... ok
+test_all_directions (test_project.SearchTests.test_all_directions) ... ok
+test_conservative_recovery (test_project.SearchTests.test_conservative_recovery) ... ok
+test_palindrome_repeated_crossing (test_project.SearchTests.test_palindrome_repeated_crossing) ... ok
+test_vote (test_project.SearchTests.test_vote) ... ok
+test_words (test_project.SearchTests.test_words) ... ok
+test_blur (test_project.VisionTests.test_blur) ... ok
+test_dimensions (test_project.VisionTests.test_dimensions) ... ok
+test_mirror (test_project.VisionTests.test_mirror) ... ok
+test_neighbors (test_project.VisionTests.test_neighbors) ... ok
+test_no_grid (test_project.VisionTests.test_no_grid) ... ok
+test_originals (test_project.VisionTests.test_originals) ... ok
+test_rotated (test_project.VisionTests.test_rotated) ... ok
+test_same_size_replacement (test_project.VisionTests.test_same_size_replacement) ... ok
+test_video_states_and_mask (test_project.VisionTests.test_video_states_and_mask) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 3.394s
+
+OK

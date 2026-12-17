@@ -1,0 +1,9 @@
+<resources>
+<style name="WordLens" parent="android:style/Theme.Material.NoActionBar">
+ <item name="android:fontFamily">sans</item>
+ <item name="android:windowBackground">#101116</item>
+ <item name="android:statusBarColor">#101116</item>
+ <item name="android:navigationBarColor">#17181F</item>
+ <item name="android:colorAccent">#C6FF70</item>
+</style>
+</resources>

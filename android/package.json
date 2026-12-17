@@ -1,0 +1,7 @@
+{
+  "name": "wordlens-mobile-checks",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"test": "node tests/check.js && node tests/motion.js && node tests/app-smoke.js"},
+  "devDependencies": {"sharp": "0.35.0"}
+}
