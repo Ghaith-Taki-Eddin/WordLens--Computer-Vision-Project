@@ -15,3 +15,9 @@ The full run matched Phase 0 on all 128 reference evaluations. It reproduced six
 Changed desktop grid.py to estimate 5–20 on each axis, suppress intersecting rules together, qualify Fourier peaks by separation and phase, check printed border strokes and prioritize supported large frames. Added optional detector traces, a development geometry sweep, the pre-edit CSV and [technical report](PHASE_2A_REPORT.md). Updated the phase handoff, architecture and findings.
 
 Reference frames improved from 18/32 to 32/32 and strict paths from 177/656 to 319/656. No previously correct reference cell or strict path was lost. All 30 held-out clean frames passed. One fewer negative image was accepted. The only two unexpected failures remain on unchanged Android. No changes to the reader, search, tracking, rendering, Android, original tests or fixtures. No physical session, commit or push.
+
+## 2026-12-23 · Phase 2B borderless detection
+
+Added an independent glyph-based projective lattice fitter after the existing desktop framed detector. Extended the optional trace tool with component, direction, graph and inlier views. Added development, orientation, full-page, timing and negative controls and [recorded the evidence](PHASE_2B_REPORT.md). Updated handoff and architecture records.
+
+Desktop improved from 32/64 to 64/64 reference dimensions and 319/656 to 645/656 strict paths. All framed predictions were preserved. 44/64 boards were fully correct. The framed circle control and two unexpected Android failures remain. No device or camera validation, commit or push.

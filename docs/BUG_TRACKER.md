@@ -84,3 +84,14 @@ The sections above preserve the historical reproductions. See the [framed detect
 - BUG-01, BUG-02, BUG-05 and BUG-06 still reproduce. The circle array is the sole false desktop grid among ten controls. No false exact or tentative paths occurred on those ten controls.
 
 No new unexpected failures were observed. Frame support can still fail under severe shadow or occlusion. The physical camera checks remain pending.
+
+## Phase 2B status · 2026-12-23
+
+Full run `20261222T223941.854189Z` compared to 2A on all 742 shared inputs. [Detailed measurements](PHASE_2B_REPORT.md) include page and synthetic evidence.
+
+- **BUG-03 desktop reference scope resolved.** All five historical desktop size probes now XPASS. Desktop detects all 64 reference dimensions and 44/44 generated dimensions in each split. Four severe cover cases in the robustness set still fail acquisition. Android retains the original limitation.
+- **BUG-04 remains open.** All 31 new plain errors involved ش read as ض. The framed cohort retained its 121 errors. Two plain and six framed reference paths were tentative.
+- **BUG-06 remains open.** The framed circle array returns before the fallback, so the existing 10×10 false acceptance persists. Unframed circles, random digits and the other five new controls were rejected. Repetition and ruling checks are limited geometric safeguards. The initial prototype accepted the numeric table and both plain arrays. Keep those controls for Phase 2C.
+- BUG-07 stayed absent on the empty table. BUG-01, BUG-02 and BUG-05 still reproduce. BUG-08 and BUG-09 remain unexpected JS failures. No new unexpected failures in the original suite.
+
+No regression expectations changed. Further validation should include photographed scenes with unrelated regular textures, repeated legitimate letters, extreme perspective and broken or missing bands.

@@ -1,8 +1,44 @@
-# WordLens progress · 2026-12-22
+# WordLens progress · 2026-12-23
 
 ## Current phase
 
-**Phase 2A complete. Wait for explicit approval before starting 2B.** Clean starting point on main at 8d1d4a3. Local Phase 2A changes are uncommitted. No push, device installation or physical trial.
+**Phase 2B complete. Wait for explicit approval before Phase 2C.** Starting point on main was clean at b5625ba. The changes are local and uncommitted. No push, device installation or physical trial.
+
+The 2A framed detector still runs first. On rejection the new independent strategy fits a projective lattice from grouped glyphs, reciprocal neighbors and RANSAC. The reader receives unmodified pixels. Geometry never reads answers, filenames or word positions. See [the report](PHASE_2B_REPORT.md) and [initial measurements](PHASE_2B_BEFORE.csv).
+
+**Modified** — `AGENTS.md`, `desktop/ar_wordsearch/grid.py`, `tools/grid_debug.py` and `docs/{ARCHITECTURE,PROGRESS,CHANGELOG,BUG_TRACKER,DEVELOPMENT_PLAN,NEXT_STEPS}.md`. **Added** — `desktop/ar_wordsearch/borderless.py`, `tools/check_borderless.py`, `docs/PHASE_2B_REPORT.md`, `docs/PHASE_2B_BEFORE.csv`, `docs/phase2b-page.png` and `docs/phase2b-desk.png`. Original reference assets, tests, recognition, search, AR, tracking and Android are unchanged.
+
+| Desktop measure | Phase 2A | Phase 2B |
+|---|---:|---:|
+| Framed / plain dimensions | 32/32 and 0/32 | 32/32 and 32/32 |
+| Reference paths / standalone paths | 319/656 and 656/656 | 645/656 and 656/656 |
+| Framed strict paths | 319/328 | 319/328 |
+| Clean generated aligned, development / validation | 30/44 and 30/44 | 44/44 and 44/44 |
+| False grids | 1/10 | 1/10 |
+| Synthetic processing fps / p95 | 135.94 / 8.97 ms | 133.87 / 9.12 ms |
+
+Full run `20261222T223941.854189Z` matched all 742 evaluations from `20261222T134007.823517Z`. The 64 references gave 11,208/11,360 correct cells and eight tentative paths. 53/64 had every strict path and 44/64 were fully correct. The additional suite `plain-20261222T224131.276190Z` scored all 64 PDF dimensions and 16/17 negative rejections. All 72 rotated rectangle solver checks and all 256 independent plain dimension pairs passed. Camera performance and unseen photographs remain unverified.
+
+**Ledger** — 236 PASS, 16 XFAIL, five XPASS (all old desktop BUG-03 probes), two FAIL (JS number table and fast motion), two SKIP and two HARDWARE. Quick run `20261222T223908.677685Z` has the same JS number-table FAIL. Both exit 1. Original tests passed 25/25 and framework tests 6/6. Keep the original expectations and document improvements. The [bug tracker](BUG_TRACKER.md) covers framed circles, Arabic errors, stale paths, tentative orientation, mirror diagnostics and JS limitations.
+
+**Exact next step after approval** — Reproduce the framed circle acceptance and compare evidence on both valid puzzle types and all negative controls. Follow [the proposed plan](NEXT_STEPS.md). Tune on development only. Freeze parameters before comparing the full suite to 2B.
+
+```bash
+git status --short --branch
+python3 tools/run_tests.py --desktop --negative --regression --split development
+python3 tools/grid_debug.py fixtures/WordLens-Tests/ar/ar_10_plain.png
+python3 tools/check_framed.py --orientation --sweep
+python3 tools/check_borderless.py --orientation --sweep --pdf --profile
+python3 tools/run_tests.py --quick
+python3 tools/run_tests.py --all --compare benchmarks/runs/20261222T223941.854189Z
+open benchmarks/runs/20261222T223941.854189Z/index.html
+```
+
+Suggested Phase 2B commit message — `feat: detect borderless word grids with projective lattice fitting and diagnostics`
+
+## Phase 2A history
+
+Phase 2A began on main at 8d1d4a3 and was subsequently recorded at b5625ba. No push, device installation or physical trial.
 
 The desktop detector now handles framed 5–20 on both axes with simultaneous line suppression, independent centered Fourier scoring, phase and occupancy checks, printed frame support and area pruning. The optional trace exports real intermediate images. Recognition, orientation, search, tracking, rendering and Android implementation remain unchanged. Preserve all prior fixtures and tests.
 
@@ -22,7 +58,7 @@ Full run `20261222T134007.823517Z` compared all 742 evaluations to `20261222T110
 
 **Open issues** — See [bug tracker](BUG_TRACKER.md). BUG-07 no longer reproduces on the supplied empty table. Frameless detection, Arabic edge and mark errors, circles, tentative orientation, mirror diagnostics and stale replacements remain. Tune on development only. The validation data has been measured, so reserve fresh unseen photos and layouts for final assessment.
 
-**Exact next step after approval** — Run the focused desktop check and inspect the two plain 10×10 traces below. Then evaluate an independent frameless candidate from letter positions only when the framed route fails. See [the proposal](NEXT_STEPS.md).
+**Phase 2A handoff, now completed** — Run the focused desktop check and inspect the two plain 10×10 traces below. Then evaluate an independent frameless candidate from letter positions only when the framed route fails. See [the proposal](NEXT_STEPS.md).
 
 ```bash
 git status --short --branch

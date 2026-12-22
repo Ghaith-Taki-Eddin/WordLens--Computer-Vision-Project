@@ -1,9 +1,11 @@
-"""Find a rectangular border with two regular, populated axes of letters."""
+"""Locate a framed puzzle or infer its virtual frame from glyph geometry."""
 from collections.abc import Callable
 from dataclasses import dataclass
 
 import cv2 as cv
 import numpy as np
+
+from . import borderless
 
 PITCH = 44
 MIN_GRID_ROWS, MAX_GRID_ROWS = 5, 20
@@ -209,7 +211,7 @@ def inspect(gray: np.ndarray, q: np.ndarray, trace: Trace | None = None) -> Grid
 
 
 def detect(gray: np.ndarray, *, trace: Trace | None = None) -> Grid | None:
-    """Locate a framed puzzle. Optional trace receives actual detector intermediates."""
+    """Prefer a verified printed frame. Only try a glyph lattice if none passes."""
     scale = min(1.0, 800 / max(gray.shape))
     small = cv.resize(gray, None, fx=scale, fy=scale, interpolation=cv.INTER_AREA)
     h, w = small.shape
@@ -269,6 +271,11 @@ def detect(gray: np.ndarray, *, trace: Trace | None = None) -> Grid | None:
             if result is None:
                 min_area = 0.5 * area
             result = grid
+    if result is None:
+        bounds = MIN_GRID_ROWS, MAX_GRID_ROWS, MIN_GRID_COLS, MAX_GRID_COLS
+        fit = borderless.fit(masks[0], bounds, trace)
+        if fit is not None:
+            result = Grid((fit.corners + .5) / scale - .5, fit.rows, fit.cols, fit.confidence)
     if trace:
         trace("finish", grid=result)
     return result

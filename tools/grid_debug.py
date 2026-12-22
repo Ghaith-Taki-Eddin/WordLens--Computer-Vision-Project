@@ -43,11 +43,14 @@ class TraceWriter:
         self.candidates = []
         self.skipped = Counter()
         self.stats = {}
+        self.plain_data = None
         self.masks = {}
         self.evaluated = 0
 
     def __call__(self, event: str, **data) -> None:
-        if event == "contours":
+        if event.startswith("plain_"):
+            self.plain(event, data)
+        elif event == "contours":
             self.source = data["label"]
             base = self.path / self.source
             save(base.with_suffix(".png"), data["mask"])
@@ -91,6 +94,118 @@ class TraceWriter:
             for i, z in enumerate(spectrum, low):
                 out.writerow([i, z.real, z.imag, abs(z), -z.real])
 
+    def plain(self, event, data):
+        """Draw measured reduced-mask features separately from source-space output."""
+        if event == "plain_start":
+            self.plain_data = {"fits": [], "coordinate_space": "reduced adaptive mask"}
+            self.base = cv.resize(self.image, data["mask"].shape[::-1], interpolation=cv.INTER_AREA)
+            save(self.path / "plain_binary.png", data["mask"])
+        elif event == "plain_components":
+            self.components(data)
+        elif event == "plain_neighbors":
+            self.neighbors(data)
+        elif event == "plain_candidate":
+            self.plain_data["fits"].append(data)
+            if "corners" in data:
+                overlay = self.base.copy()
+                accepted = set(data["inliers"])
+                for i, pt in enumerate(self.points):
+                    color = (90, 170, 0) if i in accepted else (0, 40, 230)
+                    cv.circle(overlay, tuple(pt), 4, color, 2, cv.LINE_AA)
+                cv.polylines(overlay, [np.int32(data["corners"])], True, (210, 100, 0), 2)
+                save(self.path / f"plain-fit-{len(self.plain_data['fits']):02}.png", overlay)
+        elif event == "plain_reject":
+            self.plain_data["reason"] = data["reason"]
+
+    def components(self, data):
+        boxes = data["boxes"]
+        body = set(data["body"])
+        pairs = {int(i): int(j) for i, j in data["links"]}
+        self.points = np.rint(data["centers"]).astype(np.int32)
+        self.plain_data.update(
+            body_count=len(body),
+            components=len(boxes),
+            grouped_marks=len(pairs),
+            scale=data.get("scale"),
+            centers=data["centers"],
+            body_indices=data["body"],
+        )
+        all_view, glyph_view, rest, group = (self.base.copy() for _ in range(4))
+        mid = np.int32(boxes[:, :2] + boxes[:, 2:4] / 2)
+        with (self.path / "components.csv").open("w", newline="") as stream:
+            out = csv.writer(stream)
+            out.writerow(
+                [
+                    "id",
+                    "x",
+                    "y",
+                    "width",
+                    "height",
+                    "area",
+                    "centroid_x",
+                    "centroid_y",
+                    "kind",
+                    "attached_to",
+                ]
+            )
+            for i, (x, y, w, h, area) in enumerate(np.int32(boxes)):
+                kind = "body" if i in body else "mark" if i in pairs else "excluded"
+                color = {"body": (60, 162, 0), "mark": (235, 105, 0), "excluded": (0, 40, 230)}[
+                    kind
+                ]
+                out.writerow([i, x, y, w, h, area, *data["centroids"][i], kind, pairs.get(i, "")])
+                for img in (all_view, rest if kind == "excluded" else glyph_view):
+                    cv.rectangle(img, (x, y), (x + w - 1, y + h - 1), color, 1)
+                if i in pairs:
+                    cv.line(group, tuple(mid[i]), tuple(mid[pairs[i]]), color, 2, cv.LINE_AA)
+                    cv.circle(group, tuple(mid[i]), 3, (0, 100, 240), -1)
+        for pt in self.points:
+            cv.circle(group, tuple(pt), 3, (35, 170, 0), -1, cv.LINE_AA)
+        for name, img in zip(
+            ("components", "glyphs", "excluded", "grouped-centers"),
+            (all_view, glyph_view, rest, group),
+        ):
+            save(self.path / (name + ".png"), img)
+
+    def neighbors(self, data):
+        theta = data["angle"]
+        self.plain_data.update(angle_degrees=float(np.degrees(theta)), pitch_xy=data["pitch"])
+        plot(self.path / "direction-votes.png", data["histogram"])
+        overlay = self.base.copy()
+        with (self.path / "neighbors.csv").open("w", newline="") as stream:
+            out = csv.writer(stream)
+            out.writerow(["source", "target", "axis", "distance_px"])
+            for k, edges in enumerate(data["edges"][:2]):
+                lengths = data["distances"][k, edges >= 0]
+                if len(lengths):
+                    plot(
+                        self.path / f"spacing-{k}.png",
+                        np.histogram(lengths, bins=np.arange(int(lengths.max()) + 3))[0],
+                    )
+                for i, j in enumerate(edges):
+                    if j >= 0:
+                        out.writerow([i, j, k, data["distances"][k, i]])
+                        cv.line(
+                            overlay,
+                            tuple(self.points[i]),
+                            tuple(self.points[j]),
+                            [(180, 100, 0), (0, 155, 90)][k],
+                            1,
+                            cv.LINE_AA,
+                        )
+        save(self.path / "neighbors.png", overlay)
+
+    def lattice(self, g, centers):
+        overlay = self.image.copy()
+        p = np.float32(centers).reshape(g.rows, g.cols, 2)
+        for lines, color in [(p, (205, 110, 0)), (p.transpose(1, 0, 2), (5, 155, 90))]:
+            for line in lines:
+                cv.polylines(overlay, [np.int32(np.rint(line))], False, color, 2, cv.LINE_AA)
+        for pt in p.reshape(-1, 2):
+            cv.circle(overlay, tuple(np.rint(pt).astype(int)), 3, (0, 60, 230), -1, cv.LINE_AA)
+        cv.polylines(overlay, [np.int32(g.q)], True, (140, 45, 165), 3, cv.LINE_AA)
+        save(self.path / "lattice.png", overlay)
+
     def finish(self, g):
         save(self.path / "candidates.png", self.quads)
         final = None
@@ -105,6 +220,8 @@ class TraceWriter:
                 "inverse": g.inverse,
                 "centers": [c["xy"] for c in cells],
             }
+            if self.plain_data is not None:
+                self.lattice(g, final["centers"])
             view = self.image.copy()
             cv.polylines(view, [np.int32(g.q)], True, (40, 190, 30), 3)
             save(self.path / "selected.png", view)
@@ -125,7 +242,8 @@ class TraceWriter:
             "candidates": self.candidates,
             "evaluated": self.evaluated,
             "selected": final,
-            "reason": None if g else "No supported frame. See skipped and candidate reasons.",
+            "borderless": self.plain_data,
+            "reason": None if g else "No supported grid. See candidate and borderless reasons.",
         }
         (self.path / "trace.json").write_text(
             json.dumps(self.stats, indent=2, default=lambda a: a.tolist())
