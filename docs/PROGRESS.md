@@ -2,15 +2,52 @@
 
 ## Current phase
 
-Phase 1 complete. The owner authorized test infrastructure only. **Wait for explicit approval before starting Phase 2.** Branch main, revision `9d1b5b3`, local documentation and testing changes uncommitted. Application, original fixtures and archived results unchanged. No push, device installation or physical trial.
+**Phase 2A complete. Wait for explicit approval before starting 2B.** Clean starting point on main at 8d1d4a3. Local Phase 2A changes are uncommitted. No push, device installation or physical trial.
 
-## Latest work and files
+The desktop detector now handles framed 5–20 on both axes with simultaneous line suppression, independent centered Fourier scoring, phase and occupancy checks, printed frame support and area pruning. The optional trace exports real intermediate images. Recognition, orientation, search, tracking, rendering and Android implementation remain unchanged. Preserve all prior fixtures and tests.
+
+**Changed** — `desktop/ar_wordsearch/grid.py`, `AGENTS.md` and `docs/{ARCHITECTURE,PROGRESS,CHANGELOG,BUG_TRACKER,DEVELOPMENT_PLAN,NEXT_STEPS}.md`. **Added** — `tools/{grid_debug,check_framed}.py`, [pre-edit evidence](PHASE_2A_BEFORE.csv) and [Phase 2A report](PHASE_2A_REPORT.md).
+
+| Desktop metric | Phase 1 | Phase 2A |
+|---|---:|---:|
+| Framed / frameless dimensions | 18/32 and 0/32 | 32/32 and 0/32 |
+| Reference paths / standalone paths | 177/656 and 656/656 | 319/656 and 656/656 |
+| Correct cells on the original 18 | 2671/2712 | 2672/2712 |
+| New 14 / all 32 aligned cells | No additional aligned boards | 2887/2968 and 5559/5680 |
+| Clean development / validation frames | 9/30 and 8/30 | 30/30 and 30/30 |
+| False grids | 2/10 | 1/10 |
+| Synthetic processing fps / p95 | 134.14 / 10.02 ms | 135.94 / 8.97 ms |
+
+Full run `20261222T134007.823517Z` compared all 742 evaluations to `20261222T110253.767659Z`. No lost correct reference cells or paths. No changed Android predictions. Ledger — 236 PASS, 18 XFAIL, three XPASS for framed BUG-03 probes, two FAIL (JS BUG-08 and BUG-09), two SKIP and two HARDWARE. Quick run `20261222T133925.573124Z` had one FAIL (BUG-08). Exit code 1 remains expected for these runs. Original Python 25/25, framework 6/6, geometry 440/440 per seed, 512/512 pair sweep and 48/48 rotated rectangular engine cases. Physical tests are still pending.
+
+**Open issues** — See [bug tracker](BUG_TRACKER.md). BUG-07 no longer reproduces on the supplied empty table. Frameless detection, Arabic edge and mark errors, circles, tentative orientation, mirror diagnostics and stale replacements remain. Tune on development only. The validation data has been measured, so reserve fresh unseen photos and layouts for final assessment.
+
+**Exact next step after approval** — Run the focused desktop check and inspect the two plain 10×10 traces below. Then evaluate an independent frameless candidate from letter positions only when the framed route fails. See [the proposal](NEXT_STEPS.md).
+
+```bash
+git status --short --branch
+python3 tools/run_tests.py --desktop --detection --regression --split development
+python3 tools/grid_debug.py fixtures/WordLens-Tests/en/en_10_plain.png
+python3 tools/grid_debug.py fixtures/WordLens-Tests/ar/ar_10_plain.png
+python3 tools/check_framed.py --orientation --sweep
+python3 tools/run_tests.py --quick
+python3 tools/run_tests.py --all --compare benchmarks/runs/20261222T134007.823517Z
+open benchmarks/runs/20261222T134007.823517Z/index.html
+```
+
+Suggested Phase 2A commit message — `feat: detect framed 5–20 grids with independent axis scoring and diagnostics`
+
+## Phase 1 history
+
+Phase 1 covered testing infrastructure only, starting from revision `9d1b5b3`. Its files were subsequently recorded in `8d1d4a3` before the Phase 2A session. Application, original fixtures and archived results unchanged. No push, device installation or physical trial.
+
+### Phase 1 work and files
 
 - Added `tools/run_tests.py`, `tools/test_bench.py` and `tools/bench/{data.py,engines.py,worker.js,checks.py,motion.py,scoring.py,report.py,dashboard.html,phase0.json}`. The two independent adapters receive pixels and public solver inputs. Only the evaluator sees labels. Legacy commands that write results use temporary copies.
 - Added [testing](TESTING_GUIDE.md), [benchmark](BENCHMARK_GUIDE.md) and [physical camera](MANUAL_CAMERA_TESTS.md) guides. Updated `AGENTS.md`, `.gitignore` and `docs/{PROGRESS,TESTING_PLAN,BASELINE_RESULTS,BUG_TRACKER,CHANGELOG,NEXT_STEPS,DEVELOPMENT_PLAN}.md`. The two Phase 0 context and architecture records are unchanged.
 - Installed the existing sharp test dependency locally in ignored android/node_modules. Outputs stay under ignored `benchmarks/runs/<UTC>/`. The audited full run is `20261222T110253.767659Z`, following quick run `20261222T105839.442864Z`. The earlier development draft is superseded. The local dashboard was inspected in Safari.
 
-## Results and decisions
+### Phase 1 results and decisions
 
 | Measure | Phase 0 desktop / JS | Phase 1 desktop / JS |
 |---|---|---|
@@ -25,7 +62,7 @@ All 128 original engine-image records matched the frozen baseline. The new suite
 
 Full ledger of 263 entries — 235 PASS, 21 XFAIL, three FAIL, two SKIP, two HARDWARE, zero XPASS or UNAVAILABLE. Quick had two FAIL. Both commands exit 1 while the unexpected failures persist. The [six original defects](BUG_TRACKER.md) remain open, affecting stale paths, orientation, dimensions, Arabic cells, mirror diagnostics and repeated shapes. The new open failures are desktop acceptance of an empty table, JS acceptance of a number table and a missing JS path after rapid motion. Keep them visible. Physical camera, real WebView, independent photographs and full intermediate diagnostics remain pending.
 
-## Resume
+### Phase 1 reproduction
 
 From the repository root, use [setup and command details](TESTING_GUIDE.md). Run each command separately so failures are visible. The final comparison command uses the recorded Phase 1 output on this machine. On a new machine use a new full run as the comparison input.
 
@@ -38,7 +75,7 @@ open "$(ls -dt benchmarks/runs/*/index.html | head -1)"
 python3 tools/run_tests.py --all --compare benchmarks/runs/20261222T110253.767659Z
 ```
 
-**Exact next development step after approval** — Run `python3 tools/run_tests.py --desktop --detection --regression --split development` and inspect framed and frameless rejection points in `desktop/ar_wordsearch/grid.py` before testing a second candidate based on letter positions. Preserve the existing framed route and compare false acceptances alongside coverage. See [the proposed plan](NEXT_STEPS.md).
+**Phase 1 handoff, now completed** — Run `python3 tools/run_tests.py --desktop --detection --regression --split development` and inspect framed and frameless rejection points in `desktop/ar_wordsearch/grid.py` before testing a second candidate based on letter positions. Preserve the existing framed route and compare false acceptances alongside coverage. See [the proposed plan](NEXT_STEPS.md).
 
 Suggested Phase 1 commit message — `test: add reproducible WordLens benchmarks and regression dashboard`
 

@@ -9,3 +9,9 @@ Added contributor instructions and nine English project records. Reproduced desk
 Added the unified local runner and its six invariant tests, Python and Node adapters, a frozen Phase 0 reference, deterministic bilingual layouts, split robustness families, negative and historical probes, isolated search stress tests, synthetic motion, timestamped JSON and CSV exports, and an offline HTML dashboard. Added setup, benchmark and camera guides and excluded local runs from Git. Original application, fixtures and archived results remain unchanged.
 
 The full run matched Phase 0 on all 128 reference evaluations. It reproduced six known defects in 21 checks and found three additional failures involving an empty table, a number table and fast motion. See [measurements](BASELINE_RESULTS.md) and [findings](BUG_TRACKER.md). Camera checks remain pending. No commit, push or deployment.
+
+## 2026-12-22 · Phase 2A framed detection
+
+Changed desktop grid.py to estimate 5–20 on each axis, suppress intersecting rules together, qualify Fourier peaks by separation and phase, check printed border strokes and prioritize supported large frames. Added optional detector traces, a development geometry sweep, the pre-edit CSV and [technical report](PHASE_2A_REPORT.md). Updated the phase handoff, architecture and findings.
+
+Reference frames improved from 18/32 to 32/32 and strict paths from 177/656 to 319/656. No previously correct reference cell or strict path was lost. All 30 held-out clean frames passed. One fewer negative image was accepted. The only two unexpected failures remain on unchanged Android. No changes to the reader, search, tracking, rendering, Android, original tests or fixtures. No physical session, commit or push.

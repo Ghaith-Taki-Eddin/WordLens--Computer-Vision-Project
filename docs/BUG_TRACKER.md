@@ -72,3 +72,15 @@ All three remain FAIL in the full ledger. They were discovered by broader covera
 ### 09 · High · Missing solution after rapid movement in JS
 
 `python3 tools/run_tests.py --android --tracking` reproduces final-path/fast. In the 27-frame sequence, horizontal offset alternates ±50 px on frames 7–16. The solver acquired at frame 4, lost lock at 8 and returned to TRACK at 21. The expected path 0–5 remained missing at frame 26. No stale path was displayed. Desktop ended with the correct path. Inspect the newly read board, orientation, coverage and solve decision after reacquisition. Require the correct visible path after settling. Check on a phone separately.
+
+## Phase 2A status · 2026-12-22
+
+The sections above preserve the historical reproductions. See the [framed detector report](PHASE_2A_REPORT.md) for updated measurements from 20261222T134007.823517Z.
+
+- **BUG-03 partially addressed.** Desktop framed detection reached 32/32 with full retention. Existing probes en_05_grid, ar_18_grid and en_20_grid are XPASS. Both frameless probes still fail, as do the five JS probes. No original expectation changed. Desktop frameless acquisition awaits Phase 2B.
+- **BUG-04 remains open.** Desktop now has 40 Arabic errors on the original 18 aligned images and 81 on the 14 new ones. Of these 121 errors, 104 are on the perimeter. The old 8×8 ش became correct. The expanded cohort contains 30 substitutions of ش with ض. Review selected edges in 2D and marks in Phase 3.
+- **BUG-07 no longer reproduces on the supplied control.** The empty table is rejected after joint rule removal. Keep reject/empty as a regular assertion. Other empty tables are unverified.
+- **BUG-08 and BUG-09 remain FAIL** on unchanged JS. Only BUG-08 is included in quick mode. The desktop number control remains rejected.
+- BUG-01, BUG-02, BUG-05 and BUG-06 still reproduce. The circle array is the sole false desktop grid among ten controls. No false exact or tentative paths occurred on those ten controls.
+
+No new unexpected failures were observed. Frame support can still fail under severe shadow or occlusion. The physical camera checks remain pending.

@@ -1,12 +1,12 @@
 # Next steps
 
-Phase 1 is complete. The original follow-up work now has a repeatable 64-image benchmark, independent engine adapters, input isolation tests, regression probes, generated rectangular layouts and split validation. Unseen font families and independent photographs remain pending. Review [progress](PROGRESS.md), [open findings](BUG_TRACKER.md) and the [phase gates](DEVELOPMENT_PLAN.md). Wait for explicit owner approval before changing any application code.
+Phase 2A is complete. **Wait for owner approval before Phase 2B.** Review [progress](PROGRESS.md), [the evidence](PHASE_2A_REPORT.md), [open findings](BUG_TRACKER.md) and [phase gates](DEVELOPMENT_PLAN.md). Use run `20261222T134007.823517Z` as the next comparison, retaining the original Phase 1 and Phase 0 references.
 
-## Proposed Phase 2 · Grid detection
+## Proposed Phase 2B · Borderless acquisition
 
-1. Preserve the latest full result for comparison. Start with `python3 tools/run_tests.py --desktop --detection --regression --split development`. In `desktop/ar_wordsearch/grid.py`, inspect candidate rejection on 5×5, 18×18, 20×20, frameless 10×10 and rectangular inputs alongside the empty, numeral and circle controls. Record where usable geometry is lost.
-2. Keep the existing framed candidate. Evaluate a second candidate from grouped glyph centers, robust row and column spacing and lattice residuals. Account for Arabic marks and remove long ruling evidence only in the candidate analysis. Estimate the two dimensions independently over 5–20.
-3. Rank competing hypotheses using occupancy, projection evidence, geometric consistency and letter support. Reject ambiguous shapes and tables. Keep answers, filenames and target dimensions outside inference. Change one component at a time and record accuracy, incorrect acceptances, corner error and latency on development cases.
-4. Freeze choices before running both engines with `--all --compare` against Phase 1. Review paired changes, all negative inputs, the 656 direct paths, Arabic edge cells and any new tracking failures. Update project records before proceeding. Keep Android implementation work on its own phase schedule.
+1. After approval, run the focused desktop development checks. Trace en_10_plain and ar_10_plain using `tools/grid_debug.py`. Both masks currently lack an eligible full frame. Compare the paired framed cases and retain their predictions.
+2. Keep the 2A framed route first. When no supported frame exists, prototype a separate hypothesis from grouped character bodies. Keep nearby detached marks with plausible Arabic bodies. Estimate the two lattice directions, robust spacings and missing outer boundaries. Compare geometric residuals and occupancy on development layouts only.
+3. Check all 32 paired frameless references, the generated rectangles and both languages. Guard against new false grids or paths on the ten controls. Retain all 32 framed successes, all previously correct cells and paths, all direct paths and unchanged tracking behavior. Measure the extra cost of a failed search on blank scenes.
+4. Freeze parameters before comparing the full suite to Phase 2A. Retain old and newly detected cohorts separately. Record false acceptance, geometry, runtime and limitations before proposing the next step.
 
-For the current demo, use a well-lit framed board in range. Reset after a page change. Treat question marks as tentative. Collect actual camera evidence following the [manual checklist](MANUAL_CAMERA_TESTS.md).
+Separate later work covers content validation in 2C, corner refinement and segmentation in 2D, recognition in Phase 3 and the Android port in Phase 6. The physical [manual checklist](MANUAL_CAMERA_TESTS.md) is still pending. For a live demo prefer a well-lit, centered, framed page and reset after replacement.
