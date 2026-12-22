@@ -1,0 +1,11 @@
+# Change log
+
+## 2026-12-22 · Phase 0 audit
+
+Added contributor instructions and nine English project records. Reproduced desktop, Android engine, packaging, numerical, search and synthetic video results on revision 9d1b5b3. Documented partial replacement, all-absent orientation, detector, Arabic segmentation and mirror diagnostics. No changes to application code, tests, archived reports or fixtures. No physical camera validation. No commit or push.
+
+## 2026-12-22 · Phase 1 testing and benchmarks
+
+Added the unified local runner and its six invariant tests, Python and Node adapters, a frozen Phase 0 reference, deterministic bilingual layouts, split robustness families, negative and historical probes, isolated search stress tests, synthetic motion, timestamped JSON and CSV exports, and an offline HTML dashboard. Added setup, benchmark and camera guides and excluded local runs from Git. Original application, fixtures and archived results remain unchanged.
+
+The full run matched Phase 0 on all 128 reference evaluations. It reproduced six known defects in 21 checks and found three additional failures involving an empty table, a number table and fast motion. See [measurements](BASELINE_RESULTS.md) and [findings](BUG_TRACKER.md). Camera checks remain pending. No commit, push or deployment.

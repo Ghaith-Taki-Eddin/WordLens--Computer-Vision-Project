@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WordLens · Vision benchmarks</title>
+    <style>
+      :root {
+        --ink: #132e32;
+        --muted: #52686c;
+        --paper: #f3f6f5;
+        --line: #dce5e2;
+        --teal: #007b69;
+        --red: #a73d2b;
+        --green: #c1f683;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header {
+        background: #102e33;
+        color: white;
+      }
+      main,
+      .shell {
+        width: min(1360px, 94%);
+        margin: auto;
+      }
+      header .shell,
+      .flex,
+      nav,
+      .top,
+      .tags {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header .shell {
+        min-height: 72px;
+        padding: 12px 0;
+      }
+      .brand {
+        font-size: 21px;
+        font-weight: 720;
+        letter-spacing: -0.7px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        height: 36px;
+        width: 36px;
+        background: var(--green);
+        border-radius: 11px;
+        padding: 6px;
+      }
+      .meta {
+        color: #bfd2d0;
+        font-size: 12px;
+      }
+      .push {
+        margin-left: auto;
+      }
+      button,
+      select,
+      a {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+      }
+      button,
+      select,
+      .btn {
+        border-radius: 8px;
+        border: 1px solid #cad7d4;
+        background: white;
+        padding: 8px 12px;
+        text-decoration: none;
+      }
+      button:hover,
+      select:hover,
+      .btn:hover {
+        border-color: var(--teal);
+        color: var(--teal);
+      }
+      header .btn {
+        background: transparent;
+        color: #e3efec;
+        border-color: #466166;
+        font-size: 13px;
+      }
+      header .btn:hover {
+        background: #234950;
+        color: white;
+      }
+      main {
+        padding: 30px 0 56px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 40px);
+        letter-spacing: -1.6px;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.4px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      p,
+      small,
+      .sub {
+        color: var(--muted);
+      }
+      p {
+        margin-top: 5px;
+      }
+      .kicker {
+        color: var(--teal);
+        font-size: 11px;
+        letter-spacing: 1.6px;
+        font-weight: 750;
+        margin-bottom: 8px;
+      }
+      nav {
+        margin: 22px 0 17px;
+        border-bottom: 1px solid #cbd9d5;
+        gap: 20px;
+      }
+      nav button {
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        color: var(--muted);
+        padding: 10px 0;
+        font-weight: 600;
+      }
+      nav .active {
+        color: var(--teal);
+        border-color: var(--teal);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .panel,
+      .card,
+      dialog {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 3px #122e3204;
+        min-width: 0;
+      }
+      .panel {
+        margin-top: 16px;
+      }
+      .card b {
+        display: block;
+        font-size: 31px;
+        letter-spacing: -1px;
+        margin: 6px 0 0;
+      }
+      .card:first-child {
+        background: #173f43;
+        color: white;
+      }
+      .card:first-child small,
+      .card:first-child .sub {
+        color: #c6ddd6;
+      }
+      .track {
+        margin: 12px 0 8px;
+        height: 5px;
+        border-radius: 5px;
+        background: #dfeae7;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #0b9680;
+      }
+      .card:first-child .track {
+        background: #45666a;
+      }
+      .card:first-child i {
+        background: var(--green);
+      }
+      .tags {
+        gap: 7px;
+      }
+      .tag {
+        border-radius: 6px;
+        background: #ebf1f0;
+        font-size: 12px;
+        padding: 4px 9px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .pass,
+      .PASS {
+        background: #dcf4ea;
+        color: #09644f;
+      }
+      .miss,
+      .FAIL,
+      .UNAVAILABLE {
+        background: #fce5de;
+        color: var(--red);
+      }
+      .XFAIL {
+        background: #fff0d6;
+        color: #82520d;
+      }
+      .XPASS {
+        background: #dcecff;
+        color: #1d579d;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      select {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        color: var(--ink);
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        font-size: 13px;
+        margin-top: 12px;
+      }
+      th,
+      td {
+        text-align: right;
+        border-bottom: 1px solid #e8eeed;
+        padding: 11px;
+      }
+      th {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        background: #f6f9f8;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr:hover {
+        background: #f6f9f8;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 16px;
+      }
+      .heat {
+        border-spacing: 4px;
+        border-collapse: separate;
+      }
+      .heat td,
+      .heat th {
+        text-align: center;
+        border-radius: 5px;
+        border: 0;
+        padding: 7px 4px;
+        min-width: 25px;
+      }
+      .heat td:first-child {
+        text-align: left;
+        font-weight: 600;
+      }
+      .cm td,
+      .cm th {
+        padding: 3px;
+        text-align: center;
+        min-width: 27px;
+      }
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+        gap: 14px;
+        margin: 16px 0;
+      }
+      .tile {
+        text-align: left;
+        padding: 0;
+        overflow: hidden;
+        border-radius: 13px;
+      }
+      .tile img {
+        display: block;
+        width: 100%;
+        height: 164px;
+        object-fit: contain;
+        background: #fff;
+      }
+      .caption {
+        display: grid;
+        gap: 7px;
+        border-top: 1px solid var(--line);
+        padding: 13px;
+        background: #fbfcfc;
+        word-break: break-word;
+      }
+      dialog {
+        color: var(--ink);
+        max-height: 92vh;
+        width: min(1140px, 96%);
+        padding: 24px;
+      }
+      dialog::backdrop {
+        background: #0d252acc;
+      }
+      .detail {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin: 18px 0;
+      }
+      .detail img {
+        max-width: 100%;
+        max-height: 500px;
+        object-fit: contain;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: var(--paper);
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 12px;
+      }
+      .matrix {
+        display: grid;
+        gap: 2px;
+        direction: ltr;
+        max-width: 540px;
+        margin: 10px auto;
+      }
+      .matrix span {
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        background: #edf5f2;
+        border-radius: 3px;
+        font-size: clamp(10px, 1.1vw, 17px);
+      }
+      .matrix .bad {
+        background: #ffc9bc;
+        color: #8e301b;
+        font-weight: 700;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      details {
+        margin-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      footer {
+        margin-top: 24px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      @media (max-width: 900px) {
+        .grid,
+        .filters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .split,
+        .detail {
+          grid-template-columns: 1fr;
+        }
+        .split {
+          gap: 0;
+        }
+        nav {
+          gap: 13px;
+        }
+        .card,
+        .panel,
+        dialog {
+          padding: 14px;
+        }
+        .meta {
+          display: none;
+        }
+        .push {
+          margin-left: 0;
+        }
+        .top {
+          justify-content: space-between;
+        }
+        .card b {
+          font-size: 25px;
+        }
+        .gallery {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .tile img {
+          height: 115px;
+        }
+        header .shell {
+          gap: 7px;
+        }
+        .brand {
+          margin-right: auto;
+        }
+        .btn {
+          padding: 7px;
+        }
+        main {
+          padding-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <div class="brand">
+          <svg
+            class="logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#103337"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2 7V2H7M17 2H22V7M22 17V22H17M7 22H2V17M5 8L8 16L12 9L16 16L19 8" /></svg
+          >WordLens
+        </div>
+        <span class="meta">/ &nbsp; Vision benchmarks</span><span class="push meta" id="build"></span
+        ><a class="btn" href="results.json" download>↓ JSON</a
+        ><a class="btn" id="csv" href="cases.csv" download>↓ CSV</a>
+      </div>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <div class="kicker">LOCAL EVALUATION</div>
+          <h1>Benchmark results</h1>
+          <p id="subtitle"></p>
+        </div>
+        <div class="push tags" id="statuses"></div>
+      </div>
+      <nav id="tabs"></nav>
+      <div id="filters" class="filters"></div>
+      <section id="content"></section>
+      <footer>
+        WordLens · Offline report · Camera and device measurements require separate physical trials.
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div class="flex">
+        <h2 id="title"></h2>
+        <button class="push" onclick="document.querySelector('dialog').close()">Close ×</button>
+      </div>
+      <div id="details"></div>
+    </dialog>
+    <script>
+      const data = BENCHMARK_DATA;
+      const $ = (id) => document.getElementById(id),
+        esc = (value) =>
+          String(value ?? "—")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+      const { metadata: m, rows, tests, videos, search, comparisons } = data;
+      const percent = (n, d) => (d ? ((100 * n) / d).toFixed(2) + "%" : "—"),
+        ms = (x) => (x == null ? "—" : x.toFixed(2)),
+        sum = (rr, k) => rr.reduce((s, r) => s + (+r[k] || 0), 0);
+      const sorted = (x) => [...new Set(x)].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+      const count = (rr, k) => rr.reduce((s, r) => ((s[r[k]] = (s[r[k]] || 0) + 1), s), {});
+      const tag = (text, status) => '<span class="tag ' + esc(status) + '">' + esc(text) + "</span>";
+      const table = (heads, items, cls = "") =>
+        '<div class="scroll"><table class="' +
+        cls +
+        '"><thead><tr>' +
+        heads.map((h) => "<th>" + esc(h) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        items.map((a) => "<tr>" + a.map((v) => "<td>" + v + "</td>").join("") + "</tr>").join("") +
+        "</tbody></table></div>";
+      const panel = (title, desc, body) =>
+        '<div class="panel"><h2>' + esc(title) + "</h2><p>" + esc(desc) + "</p>" + body + "</div>";
+      function quant(rr, k, p) {
+        const a = rr
+          .map((r) => r[k])
+          .filter(Number.isFinite)
+          .sort((a, b) => a - b);
+        if (!a.length) return null;
+        let j = (a.length - 1) * p,
+          i = Math.floor(j);
+        return a[i] + (a[Math.ceil(j)] - a[i]) * (j - i);
+      }
+      $("build").textContent =
+        (m.revision?.slice(0, 7) || "Unversioned") + (m.dirty ? " · modified" : "") + "  /  " + m.hardware;
+      $("subtitle").textContent =
+        new Date(m.date).toLocaleString("en-GB") +
+        "  ·  " +
+        rows.length +
+        " image evaluations  ·  Seed " +
+        m.config.seed;
+      $("statuses").innerHTML = Object.entries(count(tests, "status"))
+        .map(([s, n]) => tag(n + " " + s, s))
+        .join("");
+      rows.forEach((r, i) => {
+        r.index = i;
+        r.size = r.rows ? r.rows + "×" + r.cols : "No grid";
+      });
+      const fields = {
+        suite: "Dataset",
+        split: "Split",
+        engine: "Engine",
+        lang: "Language",
+        size: "Dimensions",
+        border: "Border",
+        font: "Font",
+        transform: "Transform",
+        result: "Result",
+        category: "Error category",
+      };
+      let tab = rows.length ? "Overview" : videos.length ? "Tracking" : "Checks",
+        page = 0,
+        source = "phase0";
+      const options = (a, v) =>
+        a
+          .map(
+            (x) =>
+              "<option " + (x === v ? "selected" : "") + ' value="' + esc(x) + '">' + esc(x) + "</option>",
+          )
+          .join("");
+      $("filters").innerHTML = Object.entries(fields)
+        .map(
+          ([k, label]) =>
+            "<label>" +
+            label +
+            '<select id="f-' +
+            k +
+            '">' +
+            options(
+              ["All", ...sorted(rows.map((r) => r[k]))],
+              k === "suite" && rows.some((r) => r.suite === "reference") ? "reference" : "All",
+            ) +
+            "</select></label>",
+        )
+        .join("");
+      $("filters").onchange = () => {
+        page = 0;
+        draw();
+      };
+      function card(label, n, d, note) {
+        return (
+          '<div class="card"><div class="sub">' +
+          label +
+          "</div><b>" +
+          percent(n, d) +
+          '</b><div class="track"><i style="width:' +
+          (d ? (100 * n) / d : 0) +
+          '%"></i></div><small>' +
+          n +
+          " / " +
+          d +
+          " " +
+          note +
+          "</small></div>"
+        );
+      }
+      function stats(rr) {
+        const targets = rr.filter((r) => r.rows),
+          aligned = targets.filter((r) => r.aligned);
+        return [
+          sum(targets, "aligned"),
+          targets.length,
+          sum(aligned, "correct"),
+          aligned.reduce((n, r) => n + r.rows * r.cols, 0),
+          sum(targets, "tp"),
+          sum(targets, "tp") + sum(targets, "fn"),
+        ];
+      }
+      function overview(rr) {
+        const [a, b, c, d, e, f] = stats(rr),
+          engines = sorted(rr.map((r) => r.engine));
+        const neg = rr.filter((r) => !r.rows);
+        let body =
+          '<div class="grid">' +
+          card("Correct dimensions", a, b, "boards") +
+          card("Character accuracy", c, d, "aligned cells") +
+          card("Exact path recall", e, f, "paths") +
+          card(
+            "Image tests without errors",
+            rr.filter((r) => r.result === "pass").length,
+            rr.length,
+            "evaluations",
+          ) +
+          "</div>";
+        if (neg.length)
+          body += panel(
+            "Negative controls",
+            neg.filter((r) => r.detected_rows).length +
+              " / " +
+              neg.length +
+              " false grid detections · " +
+              sum(neg, "fp") +
+              " false exact paths · " +
+              sum(neg, "tentative_fp") +
+              " false tentative paths",
+            "",
+          );
+        const by = engines.map((x) => rr.filter((r) => r.engine === x));
+        body += panel(
+          "Engine comparison",
+          "Character accuracy uses aligned boards. Path recall includes missed boards. Timings exclude loading and report generation.",
+          table(
+            ["Engine", "Boards", "English", "Arabic", "Exact paths", "False paths", "Median ms", "P95 ms"],
+            by.map((g) => {
+              const [a, b, , , e, f] = stats(g);
+              return [
+                "<b>" + g[0].engine + "</b>",
+                a + "/" + b,
+                ...["en", "ar"].map((l) => percent(...stats(g.filter((r) => r.lang === l)).slice(2, 4))),
+                e + "/" + f,
+                sum(g, "fp"),
+                ms(quant(g, "ms", 0.5)),
+                ms(quant(g, "ms", 0.95)),
+              ];
+            }),
+          ),
+        );
+        const sizes = sorted(rr.filter((r) => r.rows).map((r) => r.size));
+        const heat = table(
+          ["Engine", ...sizes],
+          by.map((g) => [
+            g[0].engine,
+            ...sizes.map((s) => {
+              let [n, d] = stats(g.filter((r) => r.size === s));
+              return (
+                '<span style="display:block;border-radius:5px;padding:9px 5px;background:' +
+                (d ? (n === d ? "#bcebd7" : n ? "#ffebc4" : "#ffd9cf") : "#edf2f2") +
+                '">' +
+                (d ? n + "/" + d : "—") +
+                "</span>"
+              );
+            }),
+          ]),
+          "heat",
+        );
+        body += panel(
+          "Dimension accuracy by grid size",
+          "Correct / tested · Scroll horizontally for larger boards.",
+          heat,
+        );
+        const compare = by.map((g) => {
+          let match = g
+            .map((r) => [
+              r,
+              source === "phase0" ? r.phase0 : comparisons[source]?.matches[r.engine + "/" + r.id],
+            ])
+            .filter((x) => x[1]);
+          let old = match.map(([r, p]) =>
+            Array.isArray(p) ? { aligned: r.rows === p[0] && r.cols === p[1], correct: p[2], tp: p[3] } : p,
+          );
+          let now = match.map((x) => x[0]);
+          return [
+            g[0].engine,
+            match.length,
+            ...["aligned", "correct", "tp"].map((k) =>
+              match.length ? sum(old, k) + " → " + sum(now, k) : "—",
+            ),
+          ];
+        });
+        body +=
+          '<div class="split">' +
+          panel(
+            "Before and after",
+            "Matched inputs only. Counts show previous → current.",
+            '<select aria-label="Comparison" onchange="source=this.value;draw()">' +
+              options(["phase0", ...Object.keys(comparisons)], source) +
+              "</select>" +
+              table(["Engine", "Paired", "Dimensions", "Cells", "Paths"], compare),
+          ) +
+          panel(
+            "Error categories",
+            "One primary observed stage per miss.",
+            table(
+              ["Category", "Cases"],
+              Object.entries(
+                count(
+                  rr.filter((r) => r.category !== "none"),
+                  "category",
+                ),
+              ).map(([k, n]) => [esc(k), n]),
+            ),
+          ) +
+          "</div>";
+        return body;
+      }
+      function confusion(rr) {
+        return ["en", "ar"]
+          .map((l) => {
+            let matrix = {},
+              total = {};
+            for (let r of rr.filter((r) => r.aligned && r.lang === l)) {
+              const guess = [...r.board.join("")];
+              [...r.truth.join("")].forEach((a, i) => {
+                const b = guess[i];
+                matrix[a] ??= {};
+                matrix[a][b] = (matrix[a][b] || 0) + 1;
+                total[a] = (total[a] || 0) + 1;
+              });
+            }
+            const chars = sorted(Object.keys(total)),
+              cols = sorted([...chars, ...Object.values(matrix).flatMap(Object.keys)]);
+            return panel(
+              l === "ar" ? "Arabic" : "English",
+              "True letters down, predictions across · Hover for counts. Only aligned boards contribute.",
+              table(
+                ["True", ...cols, "Accuracy"],
+                chars.map((a) => [
+                  a,
+                  ...cols.map((b) => {
+                    const n = matrix[a][b] || 0;
+                    return (
+                      '<span title="' +
+                      a +
+                      " → " +
+                      b +
+                      " · " +
+                      n +
+                      '" style="display:block;padding:4px;background:' +
+                      (n ? (a === b ? "#c5ecdb" : "#ffcabb") : "#f5f7f6") +
+                      '">' +
+                      (n || "·") +
+                      "</span>"
+                    );
+                  }),
+                  percent(matrix[a][a] || 0, total[a]),
+                ]),
+                "cm",
+              ),
+            );
+          })
+          .join("");
+      }
+      function matrix(r, actual) {
+        const text = actual ? r.board : r.truth;
+        if (!text.length) return "<p>No board returned</p>";
+        return (
+          '<div class="matrix" style="grid-template-columns:repeat(' +
+          text[0].length +
+          ',1fr)">' +
+          [...text.join("")]
+            .map(
+              (c, i) =>
+                '<span class="' +
+                (r.aligned && r.truth.join("")[i] !== r.board.join("")[i] ? "bad" : "") +
+                '">' +
+                esc(c) +
+                "</span>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function inspect(i) {
+        const r = rows[i];
+        $("title").textContent = r.id + " · " + r.engine;
+        $("details").innerHTML =
+          "<p>" +
+          esc(r.category) +
+          " · Expected " +
+          r.size +
+          " · Detected " +
+          r.detected_rows +
+          "×" +
+          r.detected_cols +
+          " · " +
+          ms(r.ms) +
+          ' ms</p><div class="detail"><div>' +
+          (r.image
+            ? '<img alt="Test input" src="' + r.image + '">'
+            : "<p>Successful variation saved as metadata only.</p>") +
+          "</div><div><h3>Expected</h3>" +
+          matrix(r, false) +
+          "<h3>Prediction</h3>" +
+          matrix(r, true) +
+          "</div></div>" +
+          "<details open><summary>Word paths · zero-based indices</summary>" +
+          table(
+            ["Word", "Expected", "Exact", "Tentative"],
+            r.words.map((w) => [
+              esc(w),
+              ...[r.expected, r.exact, r.uncertain].map((x) => esc(JSON.stringify(x[w] || []))),
+            ]),
+          ) +
+          "</details>" +
+          (r.errors.length
+            ? "<details open><summary>" +
+              r.errors.length +
+              " incorrect characters</summary>" +
+              table(
+                [
+                  "Crop",
+                  "Row, col",
+                  "True",
+                  "Read",
+                  "Top score",
+                  "Zone",
+                  "Segmentation evidence",
+                  "Dots (true / read)",
+                ],
+                r.errors.map((e) => [
+                  '<div style="width:44px;height:44px;background:url(' +
+                    e.crop +
+                    ") -" +
+                    e.x +
+                    "px -" +
+                    e.y +
+                    'px"></div>',
+                  e.row + ", " + e.col,
+                  e.expected,
+                  e.predicted,
+                  e.score.toFixed(3),
+                  e.zone,
+                  esc(e.segmentation),
+                  r.lang === "ar" ? e.expected_dots + " / " + e.dots : "—",
+                ]),
+              ) +
+              "</details>"
+            : "");
+        $("modal").showModal();
+      }
+      function gallery(rr) {
+        const shown = rr.slice(page * 16, page * 16 + 16);
+        return (
+          '<div class="flex"><b>' +
+          rr.length +
+          ' cases</b><button class="push" onclick="page--;draw()" ' +
+          (!page ? "disabled" : "") +
+          ">Previous</button><span>Page " +
+          (page + 1) +
+          '</span><button onclick="page++;draw()" ' +
+          ((page + 1) * 16 >= rr.length ? "disabled" : "") +
+          '>Next</button></div><div class="gallery">' +
+          shown
+            .map(
+              (r) =>
+                '<button class="tile" onclick="inspect(' +
+                r.index +
+                ')">' +
+                (r.image ? '<img loading="lazy" src="' + r.image + '" alt="' + esc(r.id) + '">' : "") +
+                '<div class="caption"><b>' +
+                esc(r.id) +
+                "</b><div>" +
+                tag(r.category === "none" ? "pass" : r.category, r.result) +
+                " " +
+                r.engine +
+                "</div><small>" +
+                r.size +
+                " → " +
+                r.detected_rows +
+                "×" +
+                r.detected_cols +
+                " · " +
+                ms(r.ms) +
+                " ms</small></div></button>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function tracking() {
+        return panel(
+          "Synthetic motion",
+          "24 fps scenario clock · Errors in pixels · Tracking rate excludes warmup and fully hidden frames.",
+          table(
+            [
+              "Scenario",
+              "Engine",
+              "Tracking",
+              "Acquire ms",
+              "Recover ms",
+              "Corner P50",
+              "Overlay P50",
+              "Drift",
+              "Stale frames",
+              "Reads",
+              "Solves",
+              "P95 ms",
+            ],
+            videos.map((v) => [
+              v.id,
+              v.engine,
+              percent(v.tracking_rate, 1),
+              ms(v.acquisition_ms),
+              ms(v.reacquisition_ms),
+              ms(v.times.corner_px.median),
+              ms(v.times.overlay_px.median),
+              ms(v.drift_px),
+              v.stale_frames,
+              v.reads,
+              v.searches,
+              ms(v.times.ms.p95),
+            ]),
+          ) +
+            "<details><summary>State transitions by frame</summary>" +
+            table(
+              ["Scenario", "Engine", "Timeline"],
+              videos.map((v) => [
+                v.id,
+                v.engine,
+                esc(v.transitions.map(([i, s]) => i + " " + s).join(" → ")),
+              ]),
+            ) +
+            "</details>",
+        );
+      }
+      function checks() {
+        return (
+          panel(
+            "Standalone search",
+            "Transcriptions and constructed cases, independent of image recognition.",
+            table(
+              ["Engine", "Reference hits", "Precision", "Recall", "F1", "FP", "FN", "Median ms", "P95 ms"],
+              Object.entries(search)
+                .filter((x) => x[1])
+                .map(([k, v]) => [
+                  k,
+                  v.reference_hits + "/656",
+                  percent(v.precision, 1),
+                  percent(v.recall, 1),
+                  percent(v.f1, 1),
+                  v.fp,
+                  v.fn,
+                  ms(v.times.median),
+                  ms(v.times.p95),
+                ]),
+            ),
+          ) +
+          panel(
+            "Test ledger",
+            "XFAIL indicates a reproduced known issue. XPASS calls for a review of the expectation.",
+            table(
+              ["Test", "Engine", "Status", "Evidence"],
+              [...tests]
+                .sort((a, b) => (a.status === "PASS") - (b.status === "PASS"))
+                .map((t) => [
+                  esc(t.id),
+                  esc(t.engine),
+                  tag(t.status, t.status),
+                  '<div style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:620px;text-align:left">' +
+                    esc(t.detail) +
+                    "</div>",
+                ]),
+            ),
+          )
+        );
+      }
+      function draw() {
+        $("tabs").innerHTML = ["Overview", "Cases", "Confusion matrices", "Tracking", "Checks"]
+          .map(
+            (k) =>
+              '<button class="' +
+              (tab === k ? "active" : "") +
+              '" onclick="go(this.textContent)">' +
+              k +
+              "</button>",
+          )
+          .join("");
+        $("filters").hidden = ["Tracking", "Checks"].includes(tab);
+        const rr = rows.filter((r) =>
+          Object.keys(fields).every((k) => {
+            const v = $("f-" + k).value;
+            return v === "All" || v === r[k];
+          }),
+        );
+        $("content").innerHTML =
+          tab === "Tracking"
+            ? tracking()
+            : tab === "Checks"
+              ? checks()
+              : !rr.length
+                ? panel("No matching images", "Change the filters or choose a different run.", "")
+                : tab === "Cases"
+                  ? gallery(rr)
+                  : tab === "Overview"
+                    ? overview(rr)
+                    : confusion(rr);
+      }
+      function go(next) {
+        tab = next;
+        page = 0;
+        draw();
+      }
+      $("csv").href = rows.length ? "cases.csv" : "checks.csv";
+      draw();
+    </script>
+  </body>
+</html>

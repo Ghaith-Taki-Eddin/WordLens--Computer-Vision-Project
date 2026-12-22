@@ -44,3 +44,6 @@ desktop/decoded_run.csv
 *.mov
 *.mp4
 *.zip
+
+# Local benchmark runs
+/benchmarks/runs/
