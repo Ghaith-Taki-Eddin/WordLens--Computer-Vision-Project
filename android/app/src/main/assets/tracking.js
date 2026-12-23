@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const L=root.Lens;
+const now=()=>typeof performance!=='undefined'?performance.now():Date.now();
 function pyramid(a){
  const levels=[a];
  for(let i=1;i<=2;i++){
@@ -19,7 +20,7 @@ function flow(prev,next,point){
   dx*=2;dy*=2;
   const a=prev[l],b=next[l],x=point[0]/(1<<l),y=point[1]/(1<<l);
   if(x<6||y<6||x>=a.w-6||y>=a.h-6)return null;
-  const buf=new Float32Array(81*3);
+  const buf=flow.buffer||(flow.buffer=new Float32Array(81*3));
   let xx=0,yy=0,xy=0,j=0;
   for(let v=-4;v<=4;v++)for(let u=-4;u<=4;u++){
    const i=(Math.round(y)+v)*a.w+Math.round(x)+u;
@@ -111,22 +112,30 @@ class Tracker{
   this.votes=[];this.steady=this.count=this.changes=this.error=0;this.covered=new Set();this.points=[];
  }
  process(im,config){
-  const next=pyramid(im);this.count++;
+  const started=now(),next=pyramid(im);this.count++;
+  this.detectionMs=this.recognitionMs=this.trackingMs=0;
   if(this.state==='LOST')this.reset();
   if(!this.grid){
+   const detectStart=now();
    const g=L.detect(im);
+   this.detectionMs=now()-detectStart;
    if(g){this.grid=g;this.points=features(im,g);this.state='LOCK'}
   }else{
+   const trackStart=now();
    const pose=follow(this.prev,next,this.points,this.grid);
-   if(!pose){this.reset();this.state='LOST';return null}
+   if(!pose){this.trackingMs=now()-trackStart;this.lastProcessMs=now()-started;this.reset();this.state='LOST';return null}
    this.error=pose.error;this.points=pose.points;this.grid=pose.grid;
+   this.trackingMs=now()-trackStart;
    this.steady=pose.motion<Math.max(3,im.w*.008)?this.steady+1:0;
    if(!this.result){
     if(this.steady>=2&&sharp(im,this.grid)){
      this.state='READ';
+     const readStart=now();
      const result=L.solve(im,config,this.grid,this.votes);
+     this.recognitionMs=now()-readStart;
      if(this.votes.length===3){
       this.result=result;this.grid={q:result.q,H:result.H,rows:result.rows,cols:result.cols};
+      this.grid.method=result.method||'framed';
       this.reference=L.warp(im,result.H,result.cols*12,result.rows*12);
       this.key=L.warp(im,result.H,320);this.keyPyr=pyramid(this.key);
       this.keyPts=features(this.key,{H:[319,0,0,0,319,0,0,0,1]});
@@ -153,7 +162,7 @@ class Tracker{
    }
    if(this.points.length<32||this.count%12===0)this.points=features(im,this.grid);
   }
-  this.prev=next;return this.changes?null:this.result;
+  this.prev=next;this.lastProcessMs=now()-started;return this.changes?null:this.result;
  }
 }
 Object.assign(L,{Tracker,flow,pyramid,features,visibility,sharp});

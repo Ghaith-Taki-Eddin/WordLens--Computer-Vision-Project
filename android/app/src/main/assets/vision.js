@@ -3,6 +3,7 @@
 'use strict';
 const EN='ABCDEFGHIJKLMNOPQRSTUVWXYZ', AR='ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
 const dots={'ب':-1,'ت':2,'ث':3,'ج':-1,'خ':1,'ذ':1,'ز':1,'ش':3,'ض':1,'ظ':1,'غ':1,'ف':1,'ق':2,'ن':1,'ي':-2};
+const MIN_GRID=5,MAX_GRID=20,PATCH=384,MIN_RESPONSE=.10,MIN_LEAD=.05;
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const unit=[[0,0],[1,0],[1,1],[0,1]];
 const turn=(q,k)=>q.slice(k).concat(q.slice(0,k));
@@ -163,58 +164,414 @@ function quad(edge){
  for(let i=1;i<4;i++)if(q[i][0]+q[i][1]<q[index][0]+q[index][1])index=i;
  return turn(q,index);
 }
-function period(profile){
- let best={score:-1};
- for(let i=8;i<=16;i++){
-  let s=0,sum=0;
+function periodic(profile){
+ let ink=0;
+ for(let v of profile)ink+=v;
+ const scores=[],phases=[];
+ for(let n=MIN_GRID;n<=MAX_GRID;n++){
+  let re=0,im=0;
   for(let j=0;j<profile.length;j++){
-   sum+=profile[j];s-=profile[j]*Math.cos(2*Math.PI*(j+.5)*i/profile.length)
+   const angle=2*Math.PI*(j+.5)*n/profile.length;
+   re+=profile[j]*Math.cos(angle);im-=profile[j]*Math.sin(angle);
   }
-  s/=sum||1;
-  if(s>best.score)best={score:s,n:i};
+  re/=Math.max(1,ink);im/=Math.max(1,ink);
+  scores.push(-re);phases.push(Math.atan2(-im,-re)/(2*Math.PI));
+ }
+ let best=0,runner=-Infinity;
+ for(let i=0;i<scores.length;i++)if(scores[i]>scores[best])best=i;
+ for(let i=0;i<scores.length;i++)if(i!==best)runner=Math.max(runner,scores[i]);
+ return {n:MIN_GRID+best,score:scores[best],lead:scores[best]-runner,phase:phases[best],
+  reliable:scores[best]>=MIN_RESPONSE&&scores[best]-runner>=MIN_LEAD};
+}
+function lineRuns(bin,w,h,length,horizontal){
+ const out=new Uint8Array(bin.length),outer=horizontal?h:w,inner=horizontal?w:h;
+ for(let a=0;a<outer;a++){
+  let start=-1;
+  for(let b=0;b<=inner;b++){
+   const on=b<inner&&bin[horizontal?a*w+b:b*w+a];
+   if(on&&start<0)start=b;
+   if(!on&&start>=0){
+    if(b-start>=length)for(let k=start;k<b;k++)out[horizontal?a*w+k:k*w+a]=1;
+    start=-1;
+   }
+  }
+ }
+ return out;
+}
+function cleanGridInk(bin,w,h){
+ const horizontal=lineRuns(bin,w,h,Math.max(8,w>>2),true);
+ const vertical=lineRuns(bin,w,h,Math.max(8,h>>2),false);
+ const rules=new Uint8Array(bin.length),out=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)rules[i]=horizontal[i]|vertical[i];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let rule=0;
+  for(let j=Math.max(0,y-1);j<=Math.min(h-1,y+1)&&!rule;j++)
+   for(let k=Math.max(0,x-1);k<=Math.min(w-1,x+1);k++)rule|=rules[j*w+k];
+  if(x>=11&&y>=11&&x<w-11&&y<h-11&&!rule)out[y*w+x]=bin[y*w+x];
+ }
+ return out;
+}
+function frameSupport(patch){
+ const {w,h,p}=patch,edges=[];
+ for(let side=0;side<4;side++){
+  let supported=0;
+  for(let sample=0;sample<32;sample++){
+   const along=Math.round((sample+.5)*(side%2?h:w)/32),values=[];
+   for(let d=-18;d<=18;d++){
+    let x,y;
+    if(side===0){x=along;y=d}
+    else if(side===1){x=w-1-d;y=along}
+    else if(side===2){x=along;y=h-1-d}
+    else{x=d;y=along}
+    values.push(x<0||y<0||x>=w||y>=h?255:p[y*w+x]);
+   }
+   const flanks=Math.min(Math.max(...values.slice(0,5)),Math.max(...values.slice(-5)));
+   const trough=Math.min(...values.slice(5,32));
+   if(flanks-trough>=10)supported++;
+  }
+  edges.push(supported/32);
+ }
+ return edges;
+}
+function inspect(im,q,framed=true){
+ const H=fit(unit,q);if(!H)return null;
+ const patch=warp(im,H,PATCH),binary=threshold(patch,15,9),cleaned=cleanGridInk(binary,PATCH,PATCH);
+ const xs=new Float64Array(PATCH),ys=new Float64Array(PATCH);
+ for(let i=0;i<cleaned.length;i++)if(cleaned[i]){xs[i%PATCH]++;ys[i/PATCH|0]++}
+ const X=periodic(xs),Y=periodic(ys);
+ if(!X.reliable||!Y.reliable)return null;
+ const ratio=Math.sqrt(X.n/Y.n);
+ if(Math.abs(X.phase)>Math.max(1,ratio)/16||Math.abs(Y.phase)>Math.max(1,1/ratio)/16)return null;
+ const counts=new Uint32Array(X.n*Y.n);
+ for(let y=0;y<PATCH;y++)for(let x=0;x<PATCH;x++)if(cleaned[y*PATCH+x]){
+  counts[(y*Y.n/PATCH|0)*X.n+(x*X.n/PATCH|0)]++;
+ }
+ let populated=0;
+ for(let count of counts){
+  const fill=count*counts.length/(PATCH*PATCH);
+  if(fill>.024&&fill<.51)populated++;
+ }
+ const occupancy=populated/counts.length;
+ if(occupancy<.78)return null;
+ const support=framed?frameSupport(patch):[];
+ if(framed&&Math.min(...support)<.25)return null;
+ const score=X.score+Y.score+occupancy+(framed?1.5*Math.min(...support):0);
+ return {q,H,cols:X.n,rows:Y.n,score,method:framed?'framed':'borderless',
+  occupancy,support};
+}
+function legacyPeriod(profile){
+ let best={score:-1};
+ for(let n=8;n<=16;n++){
+  let score=0,ink=0;
+  for(let i=0;i<profile.length;i++){
+   ink+=profile[i];score-=profile[i]*Math.cos(2*Math.PI*(i+.5)*n/profile.length);
+  }
+  score/=ink||1;
+  if(score>best.score)best={score,n};
  }
  return best;
 }
-function inspect(im,q){
+function legacyInspect(im,q){
  const H=fit(unit,q);if(!H)return null;
  const N=288,patch=warp(im,H,N),bin=threshold(patch,10,14),xs=new Int32Array(N),ys=new Int32Array(N);
  for(let i=0;i<bin.length;i++){
   const x=i%N,y=i/N|0;
   if(x>6&&y>6&&x<N-7&&y<N-7&&bin[i]){xs[x]++;ys[y]++}
  }
- for(const v of [xs,ys])for(let i=0;i<N;i++)if(v[i]>.7*N)v[i]=0;
- const X=period(xs),Y=period(ys);
+ for(const profile of [xs,ys])for(let i=0;i<N;i++)if(profile[i]>.7*N)profile[i]=0;
+ const X=legacyPeriod(xs),Y=legacyPeriod(ys);
  if(Math.min(X.score,Y.score)<.13)return null;
  const counts=new Uint16Array(X.n*Y.n);
  for(let i=0;i<bin.length;i++){
   const x=i%N,y=i/N|0;
   if(xs[x]&&ys[y]&&bin[i])counts[(y*Y.n/N|0)*X.n+(x*X.n/N|0)]++;
  }
- let ratio=counts.filter(a=>a*counts.length/N/N>.018&&a*counts.length/N/N<.55).length/counts.length;
- if(ratio<.75)return null;
- return {q,H,cols:X.n,rows:Y.n,score:X.score+Y.score+ratio};
+ const fill=counts.filter(a=>a*counts.length/N/N>.018&&a*counts.length/N/N<.55).length/counts.length;
+ if(fill<.75)return null;
+ return {q,H,cols:X.n,rows:Y.n,score:X.score+Y.score+fill,method:'framed',occupancy:fill};
+}
+function detectLegacy(im){
+ const scale=Math.min(1,660/Math.max(im.w,im.h));
+ const small=scale<1?resize(im,Math.round(im.w*scale),Math.round(im.h*scale)):im;
+ const {w,h}=small,mask=threshold(small,15,14);
+ let best=null;
+ for(let foreground of [0,1]){
+  const list=components(mask,w,foreground,Math.max(240,w*h*.001),true);
+  for(const region of list.slice(0,12)){
+   let q=quad(region.edge);if(!q)continue;
+   q=q.map(([x,y])=>[(x+.5)*im.w/w-.5,(y+.5)*im.h/h-.5]);
+   const lengths=q.map((p,i)=>dist(p,q[(i+1)%4]));
+   if(Math.min(...lengths)<90||Math.max(...lengths)>3.2*Math.min(...lengths))continue;
+   const grid=legacyInspect(im,q);
+   if(grid&&(!best||grid.score>best.score))best=grid;
+  }
+ }
+ return best;
 }
 function resize(im,w,h){
  let p=new Uint8Array(w*h);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)p[y*w+x]=sample(im,(x+.5)*im.w/w-.5,(y+.5)*im.h/h-.5);
  return {w,h,p};
 }
-function detect(im){
- let scale=Math.min(1,660/Math.max(im.w,im.h));
+function detectModern(im){
+ let scale=Math.min(1,800/Math.max(im.w,im.h));
  const small=scale<1?resize(im,Math.round(im.w*scale),Math.round(im.h*scale)):im;
- let {w,h}=small,mask=threshold(small,15,14),best=null;
- for(let foreground of [0,1]){
-  const list=components(mask,w,foreground,Math.max(240,w*h*.001),true);
-  for(let region of list.slice(0,12)){
-   let q=quad(region.edge);if(!q)continue;
-   q=q.map(([x,y])=>[(x+.5)*im.w/w-.5,(y+.5)*im.h/h-.5]);
-   let lengths=q.map((p,i)=>dist(p,q[(i+1)%4]));
-   if(Math.min(...lengths)<90||Math.max(...lengths)>3.2*Math.min(...lengths))continue;
-   let grid=inspect(im,q);
-   if(grid&&(!best||grid.score>best.score))best=grid;
+ let {w,h}=small,adaptive=threshold(small,15,9),otsuMask=new Uint8Array(w*h),split=otsu(small.p);
+ for(let i=0;i<otsuMask.length;i++)otsuMask[i]=small.p[i]<=split?1:0;
+ let bestFrame=null;
+ for(const mask of [adaptive,otsuMask]){
+  const quads=[];
+  for(let foreground of [0,1]){
+   const list=components(mask,w,foreground,Math.max(100,w*h*.0005),true);
+   for(let region of list.slice(0,12)){
+    let q=quad(region.edge);if(!q)continue;
+    q=q.map(([x,y])=>[(x+.5)*im.w/w-.5,(y+.5)*im.h/h-.5]);
+    let lengths=q.map((p,i)=>dist(p,q[(i+1)%4]));
+    if(Math.min(...lengths)<70||Math.max(...lengths)>5.2*Math.min(...lengths))continue;
+    if(quads.some(old=>Math.max(...q.map((p,i)=>dist(p,old[i])))<2))continue;
+    quads.push(q);
+   }
+  }
+  quads.sort((a,b)=>{
+   const area=q=>Math.abs(q.reduce((s,p,i)=>s+p[0]*q[(i+1)%4][1]-p[1]*q[(i+1)%4][0],0))/2;
+   return area(b)-area(a);
+  });
+  let minArea=0,best=null;
+  for(let q of quads){
+   const area=Math.abs(q.reduce((s,p,i)=>s+p[0]*q[(i+1)%4][1]-p[1]*q[(i+1)%4][0],0))/2;
+   if(area<minArea)continue;
+   const grid=inspect(im,q,true);
+   if(grid&&(!best||grid.score>best.score)){
+    if(!best)minArea=area*.5;
+    best=grid;
+   }
+  }
+  if(best&&(!bestFrame||best.score>bestFrame.score))bestFrame=best;
+ }
+ if(bestFrame)return bestFrame;
+ const fits=[adaptive,otsuMask].map(mask=>fitBorderless(mask,w,h,MIN_GRID,MAX_GRID)).filter(Boolean);
+ const fitGrid=fits.sort((a,b)=>b.rows*b.cols*b.score-a.rows*a.cols*a.score)[0];
+ if(!fitGrid)return null;
+ fitGrid.q=fitGrid.q.map(([x,y])=>[(x+.5)*im.w/w-.5,(y+.5)*im.h/h-.5]);
+ fitGrid.H=fit(unit,fitGrid.q);
+ return fitGrid;
+}
+function detect(im){
+ const grid=detectModern(im);
+ if(grid&&grid.rows>=8&&grid.rows<=16&&grid.cols>=8&&grid.cols<=16){
+  const legacy=detectLegacy(im);
+  if(legacy&&legacy.rows===grid.rows&&legacy.cols===grid.cols)return legacy;
+ }
+ return grid;
+}
+function median(values){
+ if(!values.length)return 0;
+ const sorted=values.slice().sort((a,b)=>a-b),mid=sorted.length>>1;
+ return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+}
+function componentStats(bin,w){
+ const h=bin.length/w,seen=new Uint8Array(bin.length),stack=new Int32Array(bin.length),out=[];
+ for(let start=0;start<bin.length;start++){
+  if(seen[start]||!bin[start])continue;
+  let top=h,bottom=0,left=w,right=0,sx=0,sy=0,head=0,tail=1,count=0;
+  seen[start]=1;stack[0]=start;
+  while(head<tail){
+   const k=stack[head++],x=k%w,y=k/w|0;
+   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+   sx+=x;sy+=y;count++;
+   for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
+    const n=yy*w+xx;
+    if(!seen[n]&&bin[n]){seen[n]=1;stack[tail++]=n}
+   }
+  }
+  if(count>=4)out.push({a:left,b:top,c:right,d:bottom,w:right-left+1,h:bottom-top+1,
+   area:count,cx:sx/count,cy:sy/count});
+ }
+ return out;
+}
+function plainNeighbors(points,scale){
+ const n=points.length,near=Array.from({length:n},()=>[]);
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j){
+  const d=dist(points[i],points[j]);
+  if(d>scale*1.12&&d<scale*4.5){
+   const list=near[i];let at=list.findIndex(v=>d<v.d);
+   if(at<0)at=list.length;
+   list.splice(at,0,{j,d,a:Math.atan2(points[j][1]-points[i][1],points[j][0]-points[i][0])});
+   if(list.length>9)list.pop();
   }
  }
- return best;
+ const hist=new Float64Array(90);
+ for(const list of near)for(const v of list){
+  const degrees=(v.a*180/Math.PI%90+90)%90;
+  hist[Math.floor(degrees)]+=Math.pow(scale/v.d,3);
+ }
+ let peak=0;
+ for(let i=0;i<90;i++){
+  let score=0;for(let j=-9;j<=9;j++)score+=hist[(i+j+90)%90];
+  if(score>(peak===0?-Infinity:peak.score))peak={i,score};
+ }
+ let theta=((peak.i+45)%90-45)*Math.PI/180,cos=0,sin=0,count=0;
+ for(const list of near)for(const v of list){
+  const delta=v.a-theta,wrapped=delta-Math.round(delta/(Math.PI/2))*Math.PI/2;
+  if(Math.abs(wrapped)<.30){cos+=Math.cos(4*delta)/(v.d*v.d);sin+=Math.sin(4*delta)/(v.d*v.d);count++}
+ }
+ if(count<32)return null;
+ theta+=Math.atan2(sin,cos)/4;theta=(theta+Math.PI/4)%(Math.PI/2)-Math.PI/4;
+ const adj=Array.from({length:4},()=>new Int32Array(n).fill(-1));
+ const lengths=Array.from({length:4},()=>new Float64Array(n).fill(Infinity));
+ for(let i=0;i<n;i++)for(const v of near[i]){
+  let axis=Math.round((v.a-theta)/(Math.PI/2));axis=(axis%4+4)%4;
+  if(Math.abs(v.a-theta-Math.round((v.a-theta)/(Math.PI/2))*Math.PI/2)<.39&&v.d<lengths[axis][i]){
+   adj[axis][i]=v.j;lengths[axis][i]=v.d;
+  }
+ }
+ const pitches=[];
+ for(let axis=0;axis<2;axis++){
+  const values=[];
+  for(let d of [axis,axis+2])for(let x of lengths[d])if(Number.isFinite(x))values.push(x);
+  if(values.length<16)return null;
+  pitches[axis]=median(values);
+  for(let d of [axis,axis+2])for(let i=0;i<n;i++)
+   if(lengths[d][i]<.60*pitches[axis]||lengths[d][i]>1.45*pitches[axis])adj[d][i]=-1;
+ }
+ const original=adj.map(a=>a.slice());
+ for(let d=0;d<4;d++)for(let i=0;i<n;i++){
+  const j=original[d][i];
+  if(j>=0&&original[(d+2)%4][j]!==i)adj[d][i]=-1;
+ }
+ return {adj,pitches,theta};
+}
+function plainClusters(adj){
+ const n=adj[0].length,seen=new Uint8Array(n),directions=[[1,0],[0,1],[-1,0],[0,-1]],groups=[];
+ for(let root=0;root<n;root++){
+  if(seen[root])continue;
+  const queue=[[root,0,0]],cells=[];seen[root]=1;
+  for(let head=0;head<queue.length;head++){
+   const [i,x,y]=queue[head];cells.push({i,x,y});
+   for(let d=0;d<4;d++){
+    const j=adj[d][i];
+    if(j>=0&&!seen[j]){seen[j]=1;queue.push([j,x+directions[d][0],y+directions[d][1]])}
+   }
+  }
+  if(cells.length>=20)groups.push(cells);
+ }
+ return groups.sort((a,b)=>b.length-a.length).slice(0,5);
+}
+function convex(points){
+ let sign=0;
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length],c=points[(i+2)%points.length];
+  const cross=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
+  if(Math.abs(cross)<1e-6)return false;
+  if(sign&&Math.sign(cross)!==sign)return false;
+  sign=Math.sign(cross);
+ }
+ return true;
+}
+function plainRuled(mask,w,q,rows,cols){
+ const H=fit(unit,q);if(!H)return false;
+ const step=12,patch=warp({p:mask,w,h:mask.length/w},H,cols*step,rows*step);
+ for(const [length,bands,horizontal] of [[patch.w,cols,false],[patch.h,rows,true]]){
+  const profiles=new Float64Array(length),span=horizontal?patch.w:patch.h;
+  for(let y=0;y<patch.h;y++)for(let x=0;x<patch.w;x++)profiles[horizontal?y:x]+=patch.p[y*patch.w+x]/span;
+  let lines=0;
+  for(let band=1;band<bands;band++){
+   let strong=0;
+   for(let k=-1;k<=1;k++){
+    const at=band*step+k;
+    if(at>=0&&at<length&&profiles[at]>.55)strong++;
+   }
+   if(strong>=2)lines++;
+  }
+  if(lines>bands*.5)return true;
+ }
+ return false;
+}
+function plainCandidate(points,boxes,group,mask,w,min,max){
+ const indices=group.map(v=>v.i),src=indices.map(i=>points[i]),dst=group.map(v=>[v.x,v.y]);
+ const model=ransac(src,dst,.22,200);
+ if(!model||model.good.length<20)return null;
+ const uv=points.map(p=>project(model.H,...p));
+ if(uv.some(p=>!p.every(Number.isFinite)))return null;
+ const integer=uv.map(p=>p.map(Math.round)),residual=uv.map((p,i)=>dist(p,integer[i]));
+ const consensus=model.good.map(local=>indices[local]).filter(i=>residual[i]<.22);
+ if(consensus.length<20)return null;
+ const low=[0,1].map(axis=>Math.min(...consensus.map(i=>integer[i][axis]))-2);
+ const high=[0,1].map(axis=>Math.max(...consensus.map(i=>integer[i][axis]))+2);
+ const minimumArea=.40*median(consensus.map(i=>boxes[i].area)),anchorSet=new Set();
+ for(let i=0;i<points.length;i++){
+  if(residual[i]<.22&&boxes[i].area>=minimumArea&&integer[i].every((v,a)=>v>=low[a]&&v<=high[a]))
+   anchorSet.add(integer[i].join(','));
+ }
+ const anchors=[...anchorSet].map(value=>({p:value.split(',').map(Number)}));
+ if(anchors.length<16)return null;
+ const anchorBounds=[0,1].map(axis=>{
+  const counts=new Map();
+  for(const a of anchors)counts.set(a.p[axis],(counts.get(a.p[axis])||0)+1);
+  const strongest=Math.max(...counts.values());
+  return [...counts].filter(([,n])=>n>=Math.max(3,.55*strongest)).map(([v])=>v);
+ });
+ if(anchorBounds.some(v=>!v.length))return null;
+ const [xs,ys]=anchorBounds,left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ const rows=bottom-top+1,cols=right-left+1;
+ if(rows<min||rows>max||cols<min||cols>max)return null;
+ const supported=new Set(anchors.map(a=>a.p.join(',')));
+ if(supported.size<16)return null;
+ const inside=integer.map(p=>p[0]>=left&&p[0]<=right&&p[1]>=top&&p[1]<=bottom);
+ const bodyInliers=[];
+ for(let i=0;i<points.length;i++)if(inside[i]&&residual[i]<.24)bodyInliers.push(i);
+ bodyInliers.sort((a,b)=>boxes[b].area-boxes[a].area);
+ const unique=new Map();
+ for(const i of bodyInliers){
+  const key=(integer[i][1]-top)*cols+integer[i][0]-left;
+  if(!unique.has(key))unique.set(key,i);
+ }
+ const inliers=[...unique.values()];
+ if(inliers.length<4)return null;
+ const fill=inliers.length/(rows*cols),error=median(inliers.map(i=>residual[i]));
+ const area=median(model.good.map(local=>boxes[indices[local]].area));
+ const substantial=points.reduce((n,_,i)=>n+(inside[i]&&boxes[i].area>.4*area?1:0),0);
+ const signatures=new Set(inliers.map(i=>`${boxes[i].w},${boxes[i].h},${boxes[i].area}`)).size;
+ if(fill<.84||error>.135||substantial>rows*cols*1.18||signatures<Math.min(12,inliers.length/8))return null;
+ const inverse=fit(inliers.map(i=>integer[i]),inliers.map(i=>points[i]));
+ if(!inverse)return null;
+ const corners=[[left-.5,top-.5],[right+.5,top-.5],[right+.5,bottom+.5],[left-.5,bottom+.5]]
+  .map(p=>project(inverse,...p));
+ if(!corners.flat().every(Number.isFinite)||!convex(corners)||plainRuled(mask,w,corners,rows,cols))return null;
+ return {q:corners,rows,cols,score:fill*(1-error),method:'borderless',occupancy:fill};
+}
+function fitBorderless(mask,w,h,min=MIN_GRID,max=MAX_GRID){
+ const parts=componentStats(mask,w),short=Math.min(w,h);
+ const plausible=parts.map((p,i)=>({p,i,size:Math.max(p.w,p.h)}))
+  .filter(v=>v.p.area>=4&&v.size<short*.28&&v.size<=10*Math.min(v.p.w,v.p.h));
+ if(plausible.length<20)return null;
+ const ranked=plausible.slice().sort((a,b)=>b.p.area-a.p.area);
+ const scale=median(ranked.slice(0,Math.max(20,Math.floor(plausible.length/3))).map(v=>v.size));
+ const bodies=plausible.filter(v=>v.size>=.40*scale&&v.size<1.85*scale&&v.p.area>=.045*scale*scale);
+ if(bodies.length<20||bodies.length>1000)return null;
+ const grouped=bodies.map(v=>({a:v.p.a,b:v.p.b,c:v.p.c,d:v.p.d,
+  w:v.p.w,h:v.p.h,area:v.p.area,cx:(v.p.a+v.p.c)/2,cy:(v.p.b+v.p.d)/2}));
+ const marks=plausible.filter(v=>v.size<.4*scale&&v.p.area>=.002*scale*scale);
+ if(marks.length&&marks.length<=3*bodies.length)for(const mark of marks){
+  let best=-1,distance=Infinity;
+  for(let i=0;i<grouped.length;i++){
+   const d=dist([mark.p.cx,mark.p.cy],[grouped[i].cx,grouped[i].cy]);
+   if(d<distance){distance=d;best=i}
+  }
+  if(best>=0&&distance<.74*scale){
+   const box=grouped[best],p=mark.p;
+   box.a=Math.min(box.a,p.a);box.b=Math.min(box.b,p.b);box.c=Math.max(box.c,p.c);box.d=Math.max(box.d,p.d);
+   box.w=box.c-box.a+1;box.h=box.d-box.b+1;box.cx=(box.a+box.c)/2;box.cy=(box.b+box.d)/2;
+  }
+ }
+ const points=grouped.map(p=>[p.cx,p.cy]),neighbors=plainNeighbors(points,scale);
+ if(!neighbors)return null;
+ const fits=[];
+ for(const group of plainClusters(neighbors.adj)){
+  const result=plainCandidate(points,grouped,group,mask,w,MIN_GRID,MAX_GRID);
+  if(result)fits.push(result);
+ }
+ return fits.sort((a,b)=>b.rows*b.cols*b.score-a.rows*a.cols*a.score)[0]||null;
 }
 function crop(im,x,y,w,h=w){
  let p=new Uint8Array(w*h);
@@ -388,7 +745,8 @@ function solve(im,config,grid=detect(im),history=[]){
   const results=config.free?freePaths(cells,data.rows,data.cols,config.words):straight(cells,data.rows,data.cols,config.words,config.tolerant);
   let score=cells.reduce((a,v)=>a+v.score,0)/cells.length;
   for(let hit of results)if(hit.paths.length)score+=hit.uncertain?1:20;
-  if(!best||score>best.score)best={rows:data.rows,cols:data.cols,H:data.H,q:data.q,cells,results,score,rotation:k};
+  if(!best||score>best.score)best={rows:data.rows,cols:data.cols,H:data.H,q:data.q,cells,results,
+   score,rotation:k,method:grid.method||'framed',detectionScore:grid.score};
  }
  history.push(reads);
  return best;

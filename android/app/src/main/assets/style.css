@@ -41,6 +41,7 @@ header .row{gap:4px}
 #guide b:nth-child(3){bottom:0;left:0;clip-path:polygon(0 0,13% 0,13% 87%,100% 87%,100% 100%,0 100%)}
 #guide b:last-child{bottom:0;right:0;clip-path:polygon(87% 0,100% 0,100% 100%,0 100%,0 87%,87% 87%)}
 #hint{position:absolute;bottom:15px;max-width:93%;border-radius:22px;font-size:12px;line-height:1.4;padding:8px 13px;text-align:center}
+.debugInfo{position:absolute;z-index:3;left:10px;right:10px;bottom:10px;max-height:42%;overflow:auto;margin:0;padding:9px 11px;border:1px solid #ffffff24;border-radius:13px;background:#101116e8;color:#e8eaf0;font:10px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;pointer-events:none}
 .rail{display:flex;gap:9px;position:absolute;inset-inline-end:13px;top:60px;flex-direction:column}
 #torch.on,#debug.on{color:var(--accent)}
 #busy{position:absolute;inset:0;background:#11131a66;display:grid;place-items:center}

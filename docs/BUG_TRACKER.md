@@ -95,3 +95,12 @@ Full run `20261222T223941.854189Z` compared to 2A on all 742 shared inputs. [Det
 - BUG-07 stayed absent on the empty table. BUG-01, BUG-02 and BUG-05 still reproduce. BUG-08 and BUG-09 remain unexpected JS failures. No new unexpected failures in the original suite.
 
 No regression expectations changed. Further validation should include photographed scenes with unrelated regular textures, repeated legitimate letters, extreme perspective and broken or missing bands.
+
+## Android synchronization status · 2026-12-23
+
+The Android-specific changes and final full ledger are recorded in [the v1.1.0 report](ANDROID_V1_1_REPORT.md). The Android engine now passes the historical 5×5, 18×18, 20×20, framed 10×10 and two borderless 10×10 BUG-03 probes (XPASS; no expectations were changed). It still has two unexpected full-run failures:
+
+- **BUG-08 remains open:** the number-only ruled table is detected as 10×10, though it returns no exact false word.
+- **BUG-09 remains open:** the rapid alternating-motion sequence loses lock and ends with no path; stale paths are not displayed in that test.
+
+Other still-reproduced mobile findings include BUG-01 (60/60 stale partial-replacement frames), BUG-02 (tentative MOON selects the wrong orientation), BUG-04 (109 ش→ض substitutions in the expanded corpus) and BUG-06 (10×10 circle array accepted). The benchmark ledger records these separately as XFAIL, not as clean passes. The emulator smoke launch does not validate the physical camera. Do not start Phase 2C without separate owner approval.

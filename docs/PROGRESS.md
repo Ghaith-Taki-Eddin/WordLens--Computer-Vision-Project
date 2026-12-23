@@ -2,11 +2,29 @@
 
 ## Current phase
 
-**Phase 2B complete. Wait for explicit approval before Phase 2C.** Starting point on main was clean at b5625ba. The changes are local and uncommitted. No push, device installation or physical trial.
+**Phase 2B complete; Phase 2C remains pending.** The owner approved temporarily prioritizing Android synchronization. The desktop Phase 2B work remains unchanged; Android has now received the approved 2A/2B port and a local v1.1.0 testing release. Starting point on main was clean at b5625ba. Changes remain local and uncommitted. The APK was installed and launched on an Android 16 emulator; no physical-phone trial has occurred.
+
+## Android synchronization · v1.1.0
+
+The Android detector now keeps its fast framed route first and falls back to the independent borderless lattice route. It ports 5–20 axis-frequency scoring and line removal, component statistics and Arabic mark grouping, reciprocal glyph neighbors, lattice fitting, projective RANSAC and virtual boundaries. The reader still uses the original image, and the classical local pipeline remains offline. Tracking reuses image buffers and skips duplicate video timestamps; hidden developer diagnostics report detector, recognition, tracking, camera and similarity data and accompany JSON export.
+
+| Android measure | Original Android | v1.1.0 | Desktop Phase 2B |
+|---|---:|---:|---:|
+| 64 reference dimensions | 18/64 | 64/64 | 64/64 |
+| Correct reference cells | 2,694/11,360 | 11,213/11,360 | 11,208/11,360 |
+| Exact reference paths | 179/656 | 631/656 | 645/656 |
+| Rotated rectangular dimensions | Not supported equivalently | 72/72 | 72/72 |
+| Full-page PDF dimensions | Not supported equivalently | 64/64 | 64/64 |
+
+The final Android benchmark is `20261223T102521.508984Z`: 118 PASS, five XPASS, four XFAIL, two FAIL, two SKIP and one HARDWARE. XPASS records the five 5–20/framed/borderless BUG-03 probes now passing. The two FAILs remain BUG-08 (digit-only table accepted as 10×10) and BUG-09 (fast-motion sequence has no final paths). Preserve these statuses. The Android reference cohort has 98.7% exact cells and 631/656 exact paths; the English cohort is 5,680/5,680 cells and 328/328 paths, while Arabic is 5,533/5,680 cells and 303/328 paths. The emulator install and launch succeeded without an existing package to replace. Physical camera speed and tracking remain unmeasured.
+
+The signed APK is [WordLens-v1.1.0.apk](../releases/android/v1.1.0/WordLens-v1.1.0.apk). It is aligned and v2/v3 signature-verified. A new persistent local testing signing identity was necessary because no original APK or keystore was available. Its certificate cannot be assumed to match an existing install; do not uninstall the existing application just to test this build. See the [release report](ANDROID_V1_1_REPORT.md) for fingerprints, limitations, test ledgers and reproduction steps.
+
+**Exact next action:** test the APK on an empty Android 8+ test device, or obtain the original signing identity before attempting an update over an existing installation. Keep Phase 2C pending until separately approved. Suggested release commit message: `feat(android): port Phase 2A/2B detection and package v1.1.0 testing release`
 
 The 2A framed detector still runs first. On rejection the new independent strategy fits a projective lattice from grouped glyphs, reciprocal neighbors and RANSAC. The reader receives unmodified pixels. Geometry never reads answers, filenames or word positions. See [the report](PHASE_2B_REPORT.md) and [initial measurements](PHASE_2B_BEFORE.csv).
 
-**Modified** — `AGENTS.md`, `desktop/ar_wordsearch/grid.py`, `tools/grid_debug.py` and `docs/{ARCHITECTURE,PROGRESS,CHANGELOG,BUG_TRACKER,DEVELOPMENT_PLAN,NEXT_STEPS}.md`. **Added** — `desktop/ar_wordsearch/borderless.py`, `tools/check_borderless.py`, `docs/PHASE_2B_REPORT.md`, `docs/PHASE_2B_BEFORE.csv`, `docs/phase2b-page.png` and `docs/phase2b-desk.png`. Original reference assets, tests, recognition, search, AR, tracking and Android are unchanged.
+**At Phase 2B completion, modified** — `AGENTS.md`, `desktop/ar_wordsearch/grid.py`, `tools/grid_debug.py` and `docs/{ARCHITECTURE,PROGRESS,CHANGELOG,BUG_TRACKER,DEVELOPMENT_PLAN,NEXT_STEPS}.md`. **Added** — `desktop/ar_wordsearch/borderless.py`, `tools/check_borderless.py`, `docs/PHASE_2B_REPORT.md`, `docs/PHASE_2B_BEFORE.csv`, `docs/phase2b-page.png` and `docs/phase2b-desk.png`. The subsequent Android synchronization is recorded above and in [the Android v1.1 report](ANDROID_V1_1_REPORT.md); desktop source and its benchmark baseline remain unchanged.
 
 | Desktop measure | Phase 2A | Phase 2B |
 |---|---:|---:|

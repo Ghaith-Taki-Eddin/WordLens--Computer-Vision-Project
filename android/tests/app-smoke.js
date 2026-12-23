@@ -48,6 +48,12 @@ for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))call(script[1
  await call('start()');
  for(let i=0;i<6;i++)for(let [n,f] of [...raf]){raf.delete(n);f()}
  assert.equal(call('tracker.state'),'TRACK');assert.equal(els.count.textContent,'8 / 9');
+ els.debug.onclick();
+ assert.equal(els.debugInfo.hidden,false);
+ assert.match(els.debugInfo.textContent,/WordLens 1\.1\.0 · TRACK/);
+ assert.match(els.debugInfo.textContent,/Grid 10 × 10 · framed/);
+ assert.equal(call('diagnostics()').dimensions.rows,10);
+ els.debug.onclick();assert.equal(els.debugInfo.hidden,true);
  await els.camera.onclick();assert(call('paused'));els.stop.onclick();assert.equal(call('stream'),null);
  console.log('Offline payload passed startup, RTL, switching puzzles, path cycling, 13 lab modes, letter inspector, simulated media, pause and close.');
 })().catch(err=>{console.error(err);process.exitCode=1});

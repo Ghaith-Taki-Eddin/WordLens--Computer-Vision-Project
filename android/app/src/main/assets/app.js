@@ -1,4 +1,5 @@
 'use strict';
+const APP_VERSION='1.1.0';
 const $=id=>document.getElementById(id),L=Lens,screenEl=$('screen'),ctx=screenEl.getContext('2d'),
 video=$('video'),frame=document.createElement('canvas'),fc=frame.getContext('2d',{willReadFrequently:true});
 const icon=id=>'<svg class="ic" aria-hidden="true"><use href="#ic-'+id+'"/></svg>';
@@ -29,13 +30,16 @@ try{rtl=localStorage.getItem('rtl')==='yes'}catch(e){}
 const tr=key=>names[key][rtl?1:0],bi=(en,ar)=>rtl?ar:en;
 let tab='scan',source='sample',sampleId=0,config={lang:'en',free:false,words:english,tolerant:true};
 let im=null,res=null,focus=-1,alt=0,stream=null,paused=false,front=false,fps=0,last=0,
- tracker=new L.Tracker(),token=0,timer,frameId,debug=false,mode='warp',baseImage=null;
+ tracker=new L.Tracker(),token=0,timer,frameId,debug=false,mode='warp',baseImage=null,
+ grayBuffer=null,lastVideoTime=-1,stillDetectionMs=0,stillRecognitionMs=0;
 const saved={en:english,ar:presets[2][6]};
 function busy(on){$('busy').hidden=!on}
 function toast(s){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=s;timer=setTimeout(()=>$('toast').hidden=true,3600)}
 function image(url){return new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=no;a.src=url})}
 function luminance(c,w,h){
- const rgba=c.getImageData(0,0,w,h).data,p=new Uint8Array(w*h);
+ const rgba=c.getImageData(0,0,w,h).data;
+ if(!grayBuffer||grayBuffer.length!==w*h)grayBuffer=new Uint8Array(w*h);
+ const p=grayBuffer;
  for(let i=0;i<p.length;i++)p[i]=(77*rgba[4*i]+150*rgba[4*i+1]+29*rgba[4*i+2])>>8;
  return {p,w,h};
 }
@@ -55,8 +59,8 @@ $('dismiss').onclick=closeSheet;
 $('veil').onclick=e=>{if(e.target===$('veil'))closeSheet()};
 function help(){
  sheet(tr('help')).innerHTML=bi(
- '<strong>1 · Choose the words</strong><p>Set the puzzle language, then tap Edit list. Enter the words you want to find or import a UTF-8 text file.</p><strong>2 · Frame the whole puzzle</strong><p>Point the camera at a flat 8–16 row and column grid with a black border. Use isolated Arabic letters or uppercase English. Hold steady for three reads.</p><strong>3 · Explore the matches</strong><p>Tap a word to isolate its path. A hollow dot means absent. A question mark marks a tentative match. In Free path, use Next paths for alternatives.</p><p>Images stay on your device. Save the overlay or export the full JSON with the download icon. Vision lab freezes the live image.</p>',
- '<strong>١ · اختر الكلمات</strong><p>حدّد لغة الحروف ثم عدّل القائمة أو استورد ملفاً نصياً بترميز UTF-8.</p><strong>٢ · أظهر الشبكة كاملة</strong><p>وجّه الكاميرا نحو شبكة منتظمة من 8 إلى 16 صفاً وعموداً بإطار أسود. استخدم حروفاً عربية منفصلة أو إنجليزية كبيرة. ثبّت الهاتف حتى تتم ثلاث قراءات.</p><strong>٣ · استكشف النتائج</strong><p>اضغط على كلمة لإبراز مسارها. الدائرة الفارغة تعني أنها غائبة وعلامة الاستفهام تعني نتيجة محتملة. في النمط المتعرج يمكنك عرض المسارات البديلة.</p><p>تبقى الصور على جهازك. يتيح زر التنزيل حفظ الصورة أو تصدير البيانات، ويجمّد المختبر صورة الكاميرا.</p>');
+ '<strong>1 · Choose the words</strong><p>Set the puzzle language, then tap Edit list. Enter the words you want to find or import a UTF-8 text file.</p><strong>2 · Frame the whole puzzle</strong><p>Point the camera at a 5–20 row and column grid, including rectangular layouts. Printed borders are optional. Use isolated Arabic letters or uppercase English, then hold steady for three reads.</p><strong>3 · Explore the matches</strong><p>Tap a word to isolate its path. A hollow dot means absent. A question mark marks a tentative match. In Free path, use Next paths for alternatives.</p><p>Images stay on your device. Save the overlay or export the full JSON with the download icon. Vision lab freezes the live image.</p>',
+ '<strong>١ · اختر الكلمات</strong><p>حدّد لغة الحروف ثم عدّل القائمة أو استورد ملفاً نصياً بترميز UTF-8.</p><strong>٢ · أظهر الشبكة كاملة</strong><p>وجّه الكاميرا نحو شبكة من 5 إلى 20 صفاً وعموداً، مربعة أو مستطيلة. يمكن أن تكون بإطار أو بلا إطار. استخدم حروفاً عربية منفصلة أو إنجليزية كبيرة، وثبّت الهاتف حتى تتم ثلاث قراءات.</p><strong>٣ · استكشف النتائج</strong><p>اضغط على كلمة لإبراز مسارها. الدائرة الفارغة تعني أنها غائبة وعلامة الاستفهام تعني نتيجة محتملة. في النمط المتعرج يمكنك عرض المسارات البديلة.</p><p>تبقى الصور على جهازك. يتيح زر التنزيل حفظ الصورة أو تصدير البيانات، ويجمّد المختبر صورة الكاميرا.</p>');
 }
 $('help').onclick=help;
 function updateLabels(){
@@ -94,6 +98,45 @@ function controls(){
  $('download').disabled=!res;
  $('hint').hidden=!!res||!im;
  $('hint').textContent=live&&!paused?(tracker.state==='SEARCH'||tracker.state==='LOST'?tr('noGrid'):tr(tracker.state)):tr('readError');
+ updateDebug();
+}
+function diagnostics(){
+ const cells=res?.cells||[],scores=cells.map(v=>v.score).filter(Number.isFinite);
+ const found=res?.results.filter(v=>v.paths.length).length||0;
+ const uncertain=res?.results.filter(v=>v.uncertain).length||0;
+ const grid=stream?tracker.grid:res;
+ return {
+  version:APP_VERSION,state:stream?tracker.state:(res?'TRACK':'SEARCH'),
+  dimensions:grid?{rows:grid.rows,cols:grid.cols}:null,
+  detectionMethod:grid?.method||null,
+  cameraResolution:stream&&video.videoWidth?{width:video.videoWidth,height:video.videoHeight}:null,
+  frameResolution:im?{width:im.w,height:im.h}:null,
+  processingFps:stream?fps:null,
+  detectionMs:stream?tracker.detectionMs:stillDetectionMs,
+  recognitionMs:stream?tracker.recognitionMs:stillRecognitionMs,
+  trackingMs:stream?tracker.trackingMs:null,
+  recognizedCharacters:cells.filter(v=>v.ch&&v.ch!=='?').length,
+  foundWords:found,uncertainWords:uncertain,
+  similarity:scores.length?{mean:scores.reduce((a,b)=>a+b,0)/scores.length,min:Math.min(...scores),max:Math.max(...scores)}:null
+ };
+}
+function updateDebug(){
+ const panel=$('debugInfo');
+ if(!panel)return;
+ panel.hidden=!debug;
+ if(!debug)return;
+ const d=diagnostics(),dims=d.dimensions?`${d.dimensions.rows} × ${d.dimensions.cols}`:'—';
+ const resolution=d.cameraResolution?`${d.cameraResolution.width} × ${d.cameraResolution.height}`:
+  d.frameResolution?`${d.frameResolution.width} × ${d.frameResolution.height}`:'—';
+ const similarity=d.similarity?`${d.similarity.mean.toFixed(3)} (min ${d.similarity.min.toFixed(3)}, max ${d.similarity.max.toFixed(3)})`:'—';
+ panel.textContent=[
+  `WordLens ${d.version} · ${d.state}`,
+  `Grid ${dims} · ${d.detectionMethod||'—'}`,
+  `Camera ${resolution} · ${d.processingFps?d.processingFps.toFixed(1):'—'} FPS`,
+  `Detect ${(d.detectionMs||0).toFixed(1)} ms · Read ${(d.recognitionMs||0).toFixed(1)} ms · Track ${(d.trackingMs||0).toFixed(1)} ms`,
+  `Characters ${d.recognizedCharacters} · Words ${d.foundWords} · Uncertain ${d.uncertainWords}`,
+  `Similarity ${similarity}`
+ ].join('\n');
 }
 function chips(){
  const found=res?res.results.filter(h=>h.paths.length).length:0;
@@ -169,11 +212,15 @@ function draw(){
   }
  });
  ctx.restore();
+ updateDebug();
 }
 function processStill(){
  if(!im)return;
  focus=-1;alt=0;res=null;
- try{res=L.solve(im,config)}catch(e){toast(e.message)}
+ try{
+  let start=performance.now(),grid=L.detect(im);stillDetectionMs=performance.now()-start;
+  start=performance.now();res=grid?L.solve(im,config,grid):null;stillRecognitionMs=performance.now()-start;
+ }catch(e){toast(e.message)}
  controls();draw();chips();busy(false);
 }
 function configure(){
@@ -233,15 +280,19 @@ $('imageFile').onchange=async e=>{
 function tick(){
  if(!stream||paused)return;
  if(video.readyState>=2&&video.videoWidth){
-  const now=performance.now();
-  if(last&&now>last)fps=fps?fps*.8+.2*1000/(now-last):1000/(now-last);last=now;
-  readFrame(video,video.videoWidth,video.videoHeight,1024);
-  const old=res,oldState=tracker.state;
-  if(tracker.prev&&(tracker.prev[0].w!==im.w||tracker.prev[0].h!==im.h))tracker.reset();
-  try{res=tracker.process(im,config)}catch(e){paused=true;video.pause();toast(e.message);controls();return}
-  if(old!==res){focus=-1;alt=0;chips()}
-  if(oldState!==tracker.state||old!==res||tracker.count%8===0)controls();
-  draw();
+  const frameTime=Number(video.currentTime);
+  if(!Number.isFinite(frameTime)||frameTime<=0||frameTime!==lastVideoTime){
+   if(Number.isFinite(frameTime)&&frameTime>0)lastVideoTime=frameTime;
+   const now=performance.now();
+   if(last&&now>last)fps=fps?fps*.8+.2*1000/(now-last):1000/(now-last);last=now;
+   readFrame(video,video.videoWidth,video.videoHeight,1024);
+   const old=res,oldState=tracker.state;
+   if(tracker.prev&&(tracker.prev[0].w!==im.w||tracker.prev[0].h!==im.h))tracker.reset();
+   try{res=tracker.process(im,config)}catch(e){paused=true;video.pause();toast(e.message);controls();return}
+   if(old!==res){focus=-1;alt=0;chips()}
+   if(oldState!==tracker.state||old!==res||tracker.count%8===0)controls();
+   draw();
+  }
  }
  if(stream&&!paused)frameId=requestAnimationFrame(tick);
 }
@@ -256,7 +307,7 @@ async function start(){
   const track=stream.getVideoTracks()[0];
   $('torch').hidden=!track.getCapabilities?.().torch;$('torch').classList.remove('on');
   track.onended=()=>{if(stream===s){stop(true);toast(tr('cameraError'))}};
-  paused=false;res=null;last=0;fps=0;tracker.reset();controls();chips();tick();
+  paused=false;res=null;last=0;lastVideoTime=-1;fps=0;tracker.reset();controls();chips();tick();
  }catch(e){if(turn===token){stop(true);toast(tr('cameraError'))}}
  finally{busy(false);$('camera').disabled=false}
 }
@@ -312,7 +363,8 @@ $('download').onclick=()=>{
      if(y!==r||x!==c)neighbors.push(y*res.cols+x);
    return {...cell,row:r,col:c,center:L.project(res.H,(c+.5)/res.cols,(r+.5)/res.rows),neighbors,covered:!!stream&&tracker.covered.has(i)};
   });
-  const text=JSON.stringify({...config,...res,cells,flowErrorPx:stream?tracker.error:null,coordinates:'row-major, zero based',imageWidth:im.w,imageHeight:im.h},null,2);
+  const text=JSON.stringify({...config,...res,cells,diagnostics:diagnostics(),flowErrorPx:stream?tracker.error:null,
+   coordinates:'row-major, zero based',imageWidth:im.w,imageHeight:im.h},null,2);
   saveData('WordLens-'+stamp+'.json','data:application/json;base64,'+btoa(unescape(encodeURIComponent(text))));
  }));
 };

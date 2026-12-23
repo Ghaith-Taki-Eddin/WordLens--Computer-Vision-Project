@@ -18,9 +18,19 @@ d8 --min-api 26 --lib "$JAR" --output build/dex build/classes.jar
 (cd build/dex && zip -q -u ../base.apk classes.dex)
 zipalign -f 4 build/base.apk build/aligned.apk
 KEY="${KEYSTORE:-build/local-test.jks}"
+ALIAS="${KEY_ALIAS:-local}"
 if [ ! -f "$KEY" ]; then
- keytool -genkeypair -storetype JKS -keystore "$KEY" -alias local -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=WordLens Local Build" -storepass android -keypass android
+ if [ -n "${KEYSTORE:-}" ]; then
+  echo "Configured signing keystore does not exist: $KEY" >&2
+  exit 1
+ fi
+ keytool -genkeypair -storetype JKS -keystore "$KEY" -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=WordLens Local Build" -storepass android -keypass android
 fi
-export SIGN_PASS="${SIGN_PASS:-android}"
-apksigner sign --ks "$KEY" --ks-pass env:SIGN_PASS --out build/WordLens.apk build/aligned.apk
+if [ -n "${SIGN_PASS_FILE:-}" ]; then
+  PASS_ARG="file:$SIGN_PASS_FILE"
+else
+  export SIGN_PASS="${SIGN_PASS:-android}"
+  PASS_ARG="env:SIGN_PASS"
+fi
+apksigner sign --ks "$KEY" --ks-key-alias "$ALIAS" --ks-pass "$PASS_ARG" --out build/WordLens.apk build/aligned.apk
 apksigner verify --verbose build/WordLens.apk
