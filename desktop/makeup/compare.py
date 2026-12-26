@@ -14,7 +14,6 @@ def compare(image):
     base = g.warp(image)
     custom = core.warp(image,H,g.size)
     diff = np.abs(custom.astype(float)-base)
-    # Derive known correspondences on this image and deliberately corrupt a quarter.
     rng = np.random.default_rng(42)
     uv = rng.random((80,2))*(np.array(g.size)-1)
     src = core.project(uv,g.inverse)
@@ -37,7 +36,6 @@ def compare(image):
         morph[fn.__name__] = int(np.count_nonzero(fn(binary,K)!=other))
     n,labels = core.components(binary)
     m,other = cv.connectedComponents(binary)
-    # Compare partitions independently of the numeric order of their labels.
     pairs = np.unique(labels.astype(np.int64)*m+other)
     return dict(dlt_vs_opencv_rmse_px=rms(core.project(src,H),core.project(src,g.H)),
                 ransac_inliers=int(mask.sum()),opencv_inliers=int(ref_mask.sum()),

@@ -56,7 +56,6 @@ def find(board,words,s=None):
                             exact.append(hit)
                         elif cost<=.105:
                             maybe.append((cost,hit))
-        # Never use a speculative reading when there is an exact occurrence.
         maybe.sort(key=lambda t:t[0])
         unique = maybe and (len(maybe)==1 or maybe[1][0]-maybe[0][0]>.025)
         result[word] = dict(status='exact' if exact else 'uncertain' if unique else 'absent',

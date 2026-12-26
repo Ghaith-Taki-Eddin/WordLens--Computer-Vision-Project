@@ -13,7 +13,6 @@ def tiles(image,pitch):
 
 
 def templates():
-    # A typeset A-Z sheet in seven print faces and four OpenCV stroke fonts.
     sheet = cv.imread(str(Path(__file__).with_name('alphabet.png')),0)
     for row in tiles(255-sheet,96):
         for cell in row:
@@ -39,7 +38,6 @@ def feature(cell):
     ratio = w/h
     holes = sum(cv.contourArea(c)>.018*w*h for c in
                 cv.findContours(mask,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE)[-2])-1
-    # A small range of stretch makes the score less sensitive to font width.
     width = max(3,round(24*min(1,(ratio/.82)**.72)))
     height = max(3,round(24*min(1,(1.18/ratio)**.72)))
     a = np.zeros((28,28),np.float32)
@@ -66,7 +64,6 @@ def scores(warp,method='adaptive',extra=True):
     cells = tiles(clean_rules(bw),PITCH)
     a,r,h = features(cell[4:-4,4:-4] for row in cells for cell in row)
     b,br,bh = bank()
-    # Vectorized normalized cross-correlation with each centered template.
     sim = a @ b.T
     if extra:
         sim -= .065*np.minimum(abs(np.log(r[:,None]/br)),1.)

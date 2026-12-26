@@ -1,6 +1,6 @@
 # WordLens
 
-[العربية](README_AR.md) · [Desktop guide](desktop/README.md) · [Android guide](android/README.md) · [Printable test grids](fixtures/WordLens-5x5-20x20.pdf)
+[Academic project report](docs/PROJECT_REPORT.md) · [العربية](README_AR.md) · [Desktop guide](desktop/README.md) · [Android guide](android/README.md) · [Printable test grids](fixtures/WordLens-5x5-20x20.pdf)
 
 WordLens finds English and Arabic words in printed puzzles and highlights them on the original image. It runs locally on desktop and Android. Give it a puzzle and a word list, then try a still image or a live camera feed.
 
@@ -30,11 +30,11 @@ python -m ar_wordsearch --source 0 --words words.txt
 python -m unittest discover -s tests -v
 ```
 
-Use a UTF-8 word list with one word per line. Print Arabic letters separately in each cell and enter words in normal reading order. Keep the whole dark outer frame in view.
+Use a UTF-8 word list with one word per line. Print Arabic letters separately in each cell and enter words in normal reading order. Keep the complete board in view, including its outer frame if present.
 
 ## How it works
 
-1. Detect a rectangular frame, estimate the row and column counts, and correct the perspective.
+1. Detect a framed grid or infer a frameless glyph lattice, estimate independent row and column counts, and correct the perspective.
 2. Compare isolated characters against local letter templates and score four rotations.
 3. Search in eight straight directions or allow turns between neighboring cells without reusing a cell.
 4. Map the word paths back onto the image. For video, track the board between frames.
@@ -51,9 +51,15 @@ The [Android build guide](android/README.md#build-from-source) describes the JDK
 
 ## What the tests cover
 
-The current detector targets **framed grids with 8–16 rows and columns**. The test set spans every square size from 5×5 to 20×20, with and without borders. Each pair uses identical letters and target words.
+The current desktop and Android engines target **framed and frameless grids with 5–20 rows and columns**, including rectangular layouts. The reference corpus contains 64 images (32 distinct paired layouts). Recorded desktop Phase 2B and Android v1.1.0 results are:
 
-In the recorded [mobile engine test](fixtures/WordLens-Tests/results.csv), the JavaScript engine detected the correct dimensions for 18 of 64 PNGs. All 18 were framed grids within the target range. Across those 18 images it found 87 of 92 Arabic paths and 92 of 92 English paths. These are still-image results. Camera quality, angle and lighting can affect recognition.
+| Reference measure | Desktop | Android |
+| --- | ---: | ---: |
+| Correct dimensions | 64/64 | 64/64 |
+| Correct cells | 11,208/11,360 | 11,213/11,360 |
+| Exact paths | 645/656 | 631/656 |
+
+See the [academic report](docs/PROJECT_REPORT.md), [desktop evaluation](docs/PHASE_2B_REPORT.md) and [Android evaluation](docs/ANDROID_V1_1_REPORT.md) for the protocol, known failures and hardware-validation limits. These are controlled still-image results, not physical-camera accuracy. The [original mobile baseline](fixtures/WordLens-Tests/results.csv) is retained for comparison.
 
 To check the search algorithm independently of image recognition, run the following command at the repository root with Node.js 22 or later.
 
@@ -63,8 +69,8 @@ node fixtures/check-paths.js
 
 ## Next steps
 
-- Extend size detection to 5–20 rows and columns.
-- Detect borderless grids from character positions.
+- Improve rejection of non-letter grids and ambiguous orientations.
+- Reduce stale-path recovery and fast-motion tracking failures.
 - Reduce Arabic letter errors by improving dot recognition.
 - Compare live camera results under changes in lighting and perspective.
 

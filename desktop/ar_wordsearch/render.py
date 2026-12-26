@@ -4,7 +4,6 @@ import numpy as np
 from .grid import PITCH,ink
 from .arabic import label_mask
 
-# BGR, shared by the highlighter layer and the video legend.
 COLORS = [(70,83,248),(246,149,35),(96,195,34),(15,167,246),(218,97,163),
           (164,182,0),(178,62,233),(40,145,174),(203,115,74),(120,211,182)]
 
@@ -47,8 +46,6 @@ def visibility(warp,reference):
     delta = pool(y).astype(np.float32)-pool(y0)
     dark = delta-np.median(delta)<-45
     covered = (color>16)|dark|(change>17)|((pool(b)>12)&(pool(a)<7))
-    # Large-scale changes of glyphs can leave the border at exactly the
-    # same pose. Use a second, less tolerant comparison for page replacement.
     mismatch = pool(cv.absdiff(a,b))
     return covered, float(((change>9)|((mismatch>16)&(change>3))).mean())
 

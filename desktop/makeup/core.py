@@ -32,7 +32,6 @@ def dlt(src, dst):
     z = np.zeros_like(p)
     A = np.vstack((np.hstack((-p, z, p*b[:, :1])),
                    np.hstack((z, -p, p*b[:, 1:]))))
-    # For 4 pairs the last null vector is absent in a reduced 8 x 9 SVD.
     _, s, Vt = np.linalg.svd(A, full_matrices=len(src)==4)
     if s[7] <= s[0]*1e-11:
         raise ValueError('Degenerate correspondences')
@@ -98,7 +97,7 @@ def ncc(image, template):
     scale = np.linalg.norm(t)
     out = np.zeros(windows.shape[:2])
     if scale == 0:
-        return np.ones_like(out)  # TM_CCOEFF_NORMED convention for a constant template
+        return np.ones_like(out)
     step = max(1, 1000000 // (windows.shape[1]*t.size))
     for k in range(0, len(out), step):
         patch = windows[k:k+step]

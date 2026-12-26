@@ -97,7 +97,6 @@ def font_files(lang, folder):
 
 
 def layout(seed, split, index, lang, folder, series=0):
-    # Split and puzzle identity are independent of iteration order and transforms.
     rng = np.random.default_rng([seed, int(split == "validation"), index, int(lang == "ar"), series])
     rows, cols = DIMS[index % len(DIMS)]
     words = ["LENS", "GRID", "CODE"] if lang == "en" else ["كتاب", "علم", "قلم"]

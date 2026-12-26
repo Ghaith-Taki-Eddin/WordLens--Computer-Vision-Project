@@ -44,9 +44,7 @@ def matrix(name,alphabet,cm):
 
 
 def evaluate_ar(frame,truth):
-    # Both puzzles have 10 x 10 cells. Scale the inner frame to a known width.
     english = cv.imread(str(ROOT/'examples/example_1.png'),0)[145:1393,0:1240]
-    # Pad the original to give both grids one cell of margin around their border.
     english = cv.copyMakeBorder(english,0,0,4,4,cv.BORDER_REPLICATE)
     labels = json.loads((ROOT/'examples/truth.json').read_text())['example_1.png']
     src = cv.cvtColor(frame,cv.COLOR_BGR2GRAY)
@@ -108,7 +106,6 @@ def evaluate_ar(frame,truth):
 
 
 def benchmark(board,words):
-    # Include construction of the trie, exclude image reading and drawing.
     paths = free_paths(board,words)
     times = []
     for _ in range(500):

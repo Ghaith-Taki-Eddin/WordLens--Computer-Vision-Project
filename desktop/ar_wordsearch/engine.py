@@ -106,7 +106,6 @@ class Engine:
             self.anchor = project(self.points/self.scale,self.grid.H)
 
     def solve(self,warp,small):
-        # Reuse the four directional score matrices until a stable vote is ready.
         if self.lang=='ar':
             dims = (self.grid.rows,self.grid.cols)
             readings = [scores_ar(np.rot90(warp,k),*dims[::(-1 if k%2 else 1)],details=True)

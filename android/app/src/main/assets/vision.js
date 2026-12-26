@@ -1,4 +1,3 @@
-/* Classical image processing in the WebView, independent of platform and storage. */
 (function(root){
 'use strict';
 const EN='ABCDEFGHIJKLMNOPQRSTUVWXYZ', AR='ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
@@ -21,7 +20,6 @@ function norm(points){
  let s=Math.SQRT2*points.length/(d||1);
  return [[s,0,-s*x,0,s,-s*y,0,0,1],[1/s,0,x,0,1/s,y,0,0,1]];
 }
-// Normalized DLT. Select the least eigenvector of A^T A by Jacobi rotations.
 function fit(a,b){
  if(a.length<4||a.length!==b.length)return null;
  const [T]=norm(a),[S,inv]=norm(b),A=new Float64Array(81),V=new Float64Array(81);
@@ -113,7 +111,6 @@ function morph(bin,w,dilate){
  }
  return out;
 }
-// Flood-fill foreground. Large regions only retain their boundary coordinates.
 function components(bin,w,target=1,min=1,large=false){
  const h=bin.length/w,seen=new Uint8Array(bin.length),stack=new Int32Array(bin.length),results=[];
  for(let start=0;start<bin.length;start++){
@@ -634,7 +631,6 @@ function install(lang,im){
  for(let y=0;y<im.h;y+=48)for(let i=0;i<letters.length;i++){
   const chip=crop(im,i*48,y,48);
   const t=describe(chip,lang==='ar');t.i=i;bank.push(t);
-  // Thin openings can close when a distant letter is sampled.
   if(lang==='en' && 'CGOQ'.includes(letters[i])){
    for(const size of [15,19,23]){
     const low=resize(resize(chip,size,size),48,48);

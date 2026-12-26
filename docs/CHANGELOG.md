@@ -27,3 +27,11 @@ Desktop improved from 32/64 to 64/64 reference dimensions and 319/656 to 645/656
 Ported the completed desktop 2A/2B detection behavior to the Android JavaScript engine while keeping framed detection first and preserving the desktop implementation. Added a 5–20 framed route with joint line removal and geometric/frequency scoring, plus a borderless route using connected components, Arabic mark grouping, reciprocal glyph neighbors, lattice fitting, RANSAC and virtual boundaries. Improved mobile allocation/frame gating and added hidden diagnostic telemetry to the UI and JSON export. Updated the Android version to 1.1.0 (version code 2), and added password-file/alias handling to the direct SDK signing script.
 
 On the 64 references, Android improved from 18/64 to 64/64 dimensions, from 2,694/11,360 to 11,213/11,360 exact cells, and from 179/656 to 631/656 exact paths. Desktop Phase 2B remains 64/64, 11,208/11,360 and 645/656. Android passed all three Node checks; the complete ledger remains non-clean due to BUG-08 and BUG-09. A locally signed APK was aligned and signature-checked, then installed and launched on an Android 16 emulator. No physical-phone validation occurred, and the local testing certificate is not established as compatible with any existing install. Phase 2C remains pending; no commit, push or Play publication.
+
+## 2026-12-26 · Source comment cleanup
+
+Removed 65 explanatory comments from 20 source and test/tool files; preserved executable statements, Python docstrings, shebangs, fixtures, reports and AI-assistance disclosures. The before/after quick suites matched all 226 image evaluations and retained the same five failing checks. No functional or Phase 2C changes. See [maintenance validation](PROGRESS.md#maintenance--2026-12-26).
+
+## 2026-12-26 · Academic submission report
+
+Added the consolidated [academic project report](PROJECT_REPORT.md), linking the implementation, mathematical methods, course tasks, benchmark evidence and documented limitations. Updated the root English and Arabic readmes to distinguish current results from the original baseline.

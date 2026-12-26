@@ -1,5 +1,13 @@
 # WordLens progress · 2026-12-23
 
+## Maintenance · 2026-12-26
+
+Removed 65 explanatory source comments from 20 tracked Python, JavaScript and Java files at the owner's request. Preserved shebangs, Python docstrings, implementation, fixtures, and academic and AI-assistance records. Phase 2C remains pending.
+
+Checked Python AST equality and compilation, all JavaScript syntax, and the shell build script syntax. Compared desktop and Android quick suites against the clean starting revision `9065732` in the same environment (Python/OpenCV 4.13.0, Node 25.8.2). All 226 still-image evaluations matched for geometry, boards, exact and tentative paths, and correctness. Both engines retained 64/64 reference dimensions; desktop retained 11,208/11,360 cells and 645/656 paths; Android retained 11,213/11,360 cells and 631/656 paths. The same five FAIL checks occurred before and after (desktop extension test, numeric-table acceptance and tentative orientation on both engines). No new failure; the quick suite still exits nonzero. No physical device testing.
+
+Next action: keep Phase 2C and the physical device trial pending as before. Reproduce with `python3 tools/run_tests.py --quick` using [the testing guide](TESTING_GUIDE.md).
+
 ## Current phase
 
 **Phase 2B complete; Phase 2C remains pending.** The owner approved temporarily prioritizing Android synchronization. The desktop Phase 2B work remains unchanged; Android has now received the approved 2A/2B port and a local v1.1.0 testing release. Starting point on main was clean at b5625ba. Changes remain local and uncommitted. The APK was installed and launched on an Android 16 emulator; no physical-phone trial has occurred.

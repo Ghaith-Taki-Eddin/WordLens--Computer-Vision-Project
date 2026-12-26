@@ -15,7 +15,6 @@ import android.widget.Toast;
 import java.io.*;
 import java.util.Arrays;
 
-/** The only web content is the bundled local app. No network permission. */
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://wordlens.invalid/";
     private static final int CAMERA = 11, OPEN = 12, SAVE = 13;

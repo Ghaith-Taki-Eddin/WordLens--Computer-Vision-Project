@@ -1,5 +1,4 @@
 "use strict";
-// A single Node process amortizes template initialization and IPC setup.
 const path = require("node:path");
 const readline = require("node:readline");
 const dir = path.resolve(__dirname, "../../android");

@@ -1,4 +1,3 @@
-/* The lab runs the actual scanner primitives on the selected frame. */
 (function(root){
 const L=root.Lens;
 function filter(im,type){

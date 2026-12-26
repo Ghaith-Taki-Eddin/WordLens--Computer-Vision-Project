@@ -104,3 +104,7 @@ The Android-specific changes and final full ledger are recorded in [the v1.1.0 r
 - **BUG-09 remains open:** the rapid alternating-motion sequence loses lock and ends with no path; stale paths are not displayed in that test.
 
 Other still-reproduced mobile findings include BUG-01 (60/60 stale partial-replacement frames), BUG-02 (tentative MOON selects the wrong orientation), BUG-04 (109 ش→ض substitutions in the expanded corpus) and BUG-06 (10×10 circle array accepted). The benchmark ledger records these separately as XFAIL, not as clean passes. The emulator smoke launch does not validate the physical camera. Do not start Phase 2C without separate owner approval.
+
+## 2026-12-26 · Comment cleanup verification
+
+The same-environment quick runs on clean `9065732` and comment-cleaned source both fail desktop `test_cycle_without_rereading`, numeric-table rejection (desktop and Android), and BUG-02 tentative orientation (desktop and Android). These are pre-existing in this environment, not new regressions from comment removal. All 226 image evaluations matched before/after. No issue was fixed or reclassified.

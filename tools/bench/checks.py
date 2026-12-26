@@ -123,7 +123,6 @@ def regression(engine, rows, videos, check):
 
 
 def stress(engine):
-    # Bound input and time in a separate process, including any result explosion.
     command = [sys.executable, str(ROOT / "tools/run_tests.py"), "--stress-worker", engine.name]
     job = subprocess.run(command, timeout=12, capture_output=True, text=True, check=True)
     return json.loads(job.stdout)
@@ -158,7 +157,6 @@ def search_suite(engine, cases, check):
         True,
     )
     test("jump", ["AXB"], ["AB", "AXA"], {}, True)
-    # A two by two king graph is complete. All permutations are valid.
     from itertools import permutations
 
     test(
@@ -180,7 +178,6 @@ def search_suite(engine, cases, check):
                 else:
                     check(engine.name, label, False, "Accepted")
     else:
-        # The JS kernel accepts already parsed words. UI checks run in the smoke harness.
         test("invalid-symbol", ["ABC"], ["A3C"], {})
     result = stress(engine)
     check(engine.name, "bounded-stress", result["valid"], str(result))
@@ -281,7 +278,6 @@ def legacy(name, out, quick, check):
             execute("bundle", [sys.executable, "tools/pack.py", "build/assets/WordLens.html"])
             for script in ("check", "motion", "app-smoke"):
                 execute(script, ["node", "tests/" + script + ".js"])
-            # Exercise the actual packaged editor with the existing in-memory DOM.
             smoke = (work / "tests/app-smoke.js").read_text()
             prefix = smoke.split("(async()=>{")[0]
             (work / "tests/editor.js").write_text(

@@ -16,7 +16,6 @@ TRUTH = json.loads((ROOT/'examples/truth.json').read_text())
 WORDS = load_words(ROOT/'words.txt')
 FIRST = TRUTH['example_1.png']
 ORIGINAL = cv.imread(str(ROOT/'examples/example_1.png'))
-# Physical inner edge of the printed frame on the supplied 1240 x 1754 page.
 INNER = np.float32([[99.5,249.5],[1139.5,249.5],[1139.5,1289.5],[99.5,1289.5]])
 H,W = 720,1280
 
@@ -93,7 +92,6 @@ def stress(out):
     rng = np.random.default_rng(99)
     base,dst = scene(340,0,0)
     clean = cv.cvtColor(base,cv.COLOR_BGR2GRAY)
-    # Fix geometry to isolate recognition from border detection.
     M = cv.getPerspectiveTransform(dst,rect(440,440))
     def warp(a):
         return cv.warpPerspective(a,M,(440,440))
@@ -144,7 +142,6 @@ def video_frame(i):
     t = np.clip((i-24)/120,0,1)
     img,dst = scene(440+30*np.sin(t*6),26*np.sin(t*6),19*np.sin(t*5),115*np.sin(t*6))
     if 80<=i<116:
-        # Cover exactly the top-right quarter in board coordinates.
         mask = project([[.5,0],[1,0],[1,.5],[.5,.5]],cv.getPerspectiveTransform(rect(2,2),dst))
         cv.fillConvexPoly(img,np.int32(mask),(98,146,209))
     if 144<=i<154:

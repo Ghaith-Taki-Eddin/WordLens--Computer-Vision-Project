@@ -15,7 +15,6 @@ def arabic_board():
     rng = np.random.default_rng(42)
     board = rng.choice(list(AR),(10,10))
     for k,word in enumerate(AR_WORDS):
-        # The first character occupies the rightmost cell of the word.
         end = 9-(k*3)%5
         for j,ch in enumerate(word):
             board[k,end-j] = ch

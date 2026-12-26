@@ -10,10 +10,10 @@ import numpy as np
 
 Trace = Callable[..., None]
 Bounds = tuple[int, int, int, int]
-MIN_BODIES = 20  # allow five missing cells on the smallest supported board
-MAX_BODIES = 1000  # bound neighbor search on high-texture images
+MIN_BODIES = 20
+MAX_BODIES = 1000
 MAX_GROUPS = 5
-RANSAC_ERROR = 0.22  # expressed in lattice cells, independent of resolution
+RANSAC_ERROR = 0.22
 
 
 @dataclass
@@ -98,7 +98,6 @@ def neighbors(points: np.ndarray, scale: float, trace: Trace | None) -> np.ndarr
     d = distances[:, 1:]
     vectors = points[ids] - points[:, None, :]
     angle = np.arctan2(vectors[:, :, 1], vectors[:, :, 0])
-    # Fold all four directions onto one 90-degree interval.
     phase = np.degrees(angle) % 90
     valid = (d > scale * 1.12) & (d < scale * 4.5)
     hist = np.bincount(np.int32(phase[valid]) % 90, weights=(scale / d[valid]) ** 3, minlength=90)
@@ -109,7 +108,6 @@ def neighbors(points: np.ndarray, scale: float, trace: Trace | None) -> np.ndarr
         return None
     theta += np.angle(np.sum(np.exp(4j * (angle[near] - theta)) / d[near] ** 2)) / 4
     theta = (theta + np.pi / 4) % (np.pi / 2) - np.pi / 4
-    # Match the closest consistent neighbor in each directed cone.
     axis = np.rint((angle - theta) / (np.pi / 2)).astype(int)
     aligned = valid & (np.abs(angle - theta - axis * np.pi / 2) < 0.39)
     axis %= 4
@@ -130,7 +128,6 @@ def neighbors(points: np.ndarray, scale: float, trace: Trace | None) -> np.ndarr
         p = np.median(lengths)
         pitch.append(float(p))
         adj[k::2][(steps < 0.60 * p) | (steps > 1.45 * p)] = -1
-    # Keep reciprocal edges to suppress bridges into captions.
     reverse = adj[((np.arange(4) + 2) % 4)[:, None], adj]
     adj[reverse != sources] = -1
     if trace:
@@ -212,7 +209,6 @@ def candidate(
     ij = np.rint(uv)
     residual = np.linalg.norm(ij - uv, axis=1)
     good = residual < 0.24
-    # Supported bands inside the connected component exclude sparse text outliers.
     anchors = ij[indices[keep.ravel() > 0]]
     near = np.all((ij >= anchors.min(0) - 2) & (ij <= anchors.max(0) + 2), axis=1)
     strong = boxes[:, 4] >= 0.40 * np.median(boxes[indices[keep.ravel() > 0], 4])
@@ -232,8 +228,6 @@ def candidate(
         return reject("dimensions outside supported range")
     inside = (ij[:, 0] >= left) & (ij[:, 0] <= right) & (ij[:, 1] >= top) & (ij[:, 1] <= bottom)
     use = np.flatnonzero(inside & good)
-    # Several bodies can quantize to one lattice point. Prefer the larger
-    # stroke, and count only comparable extra bodies against occupancy.
     use = use[np.argsort(-boxes[use, 4])]
     keys = (ij[use, 1] - top) * cols + ij[use, 0] - left
     _, first = np.unique(keys, return_index=True)
@@ -245,8 +239,6 @@ def candidate(
     score = fill * (1 - err)
     reason = None
     substantial = inside & (boxes[:, 4] > 0.40 * np.median(boxes[inliers, 4]))
-    # Reject degenerate repetitions of identical component boxes and areas.
-    # This geometric check cannot identify an alphabet.
     signatures = len(np.unique(boxes[inliers, 2:], axis=0))
     if signatures < min(12, len(inliers) / 8):
         reason = "repetitive component geometry"

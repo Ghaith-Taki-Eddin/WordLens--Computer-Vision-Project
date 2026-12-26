@@ -6,7 +6,6 @@ import numpy as np
 from .reader import feature, tiles
 
 AR = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'
-# Positive means above the body, negative below. Kaf's internal stroke is not a dot.
 DOTS = dict.fromkeys(AR,0)
 DOTS.update({'ب':-1,'ت':2,'ث':3,'ج':-1,'خ':1,'ذ':1,'ز':1,'ش':3,'ض':1,
              'ظ':1,'غ':1,'ف':1,'ق':2,'ن':1,'ي':-2})
@@ -35,7 +34,6 @@ def split(cell):
         left,top,width,height,size = stats[i]
         if size < max(2,.012*area) or size>.62*area or width>1.3*w:
             continue
-        # A pair may fuse into a horizontal bar, a triple into a compact triangle.
         amount = 1
         if width/height>1.56:
             amount = 2
@@ -46,8 +44,6 @@ def split(cell):
         dots[labels==i] = 255
     sign = 1 if counts[1]>=counts[0] else -1
     count = min(max(counts),3)
-    # When one pair touches, use the whole constellation. A triangular
-    # arrangement covers two vertical levels, unlike a horizontal pair.
     if count:
         _,_,dw,dh = cv.boundingRect(dots)
         if sign>0 and w>1.55*h and dh>=.14*len(cell) and dw>=.16*len(cell) and dh>.63*dw:
@@ -60,7 +56,6 @@ def split(cell):
 def describe(cell):
     body,marks,count = split(cell)
     f,r,_ = feature(body)
-    # A shape descriptor of the detached marks handles printed ligatures of dots.
     mark,ratio,_ = feature(marks)
     return f.ravel(),r,count,mark.ravel(),ratio
 
@@ -83,16 +78,12 @@ def scores_ar(warp,rows,cols,details=False):
     cells = extract(warp,rows,cols)
     a,r,n,d,dr = (np.asarray(x,np.float32) for x in zip(*(describe(c) for c in cells)))
     b,br,bn,bd,bdr = references()
-    # Stage 1. Compare only the main connected component. Keep the best face per letter.
     sim = a @ b.T - .12*np.minimum(abs(np.log(r[:,None]/br)),1.5)
     body = sim.reshape(len(cells),-1,len(AR)).max(1)
     group = np.empty_like(body)
     for family in FAMILIES:
         idx = [AR.index(ch) for ch in family]
         group[:,idx] = body[:,idx].max(1,keepdims=True)
-    # Stage 2. Compare the number and side of dots. Shape helps when two dots touch.
-    # Kaf has a small interior stroke. Treat it as part of the glyph if
-    # the main body is an unambiguous match for the upright kaf outline.
     kaf = AR.index('ك')
     n[(body.argmax(1)==kaf)&(body[:,kaf]>.8)] = 0
     expected = np.array([DOTS[ch] for ch in AR])

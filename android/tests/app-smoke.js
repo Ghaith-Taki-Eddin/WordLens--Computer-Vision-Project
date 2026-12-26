@@ -1,5 +1,3 @@
-/* Standalone application smoke test, using a small in-memory DOM and media doubles.
- * No browser, camera hardware or physical device is required by this test. */
 const fs=require('node:fs'),vm=require('node:vm'),sharp=require('sharp'),assert=require('node:assert/strict');
 const html=fs.readFileSync(__dirname+'/../build/assets/WordLens.html','utf8');
 const els={},raf=new Map();let ticket=0;

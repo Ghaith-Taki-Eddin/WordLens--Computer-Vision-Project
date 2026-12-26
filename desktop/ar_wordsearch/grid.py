@@ -15,7 +15,7 @@ BORDER_TRIM = 11
 MIN_RESPONSE = 0.10
 MIN_LEAD = 0.05
 MIN_FILL = 0.78
-BASE_PHASE_LIMIT = 1 / 16  # cycles of one cell at equal-axis sampling
+BASE_PHASE_LIMIT = 1 / 16
 MAX_ASPECT = 1.3 * max(MAX_GRID_ROWS / MIN_GRID_COLS, MAX_GRID_COLS / MIN_GRID_ROWS)
 Trace = Callable[..., None]
 DIRS = [(i,j) for i in (-1,0,1) for j in (-1,0,1) if i or j]
@@ -81,7 +81,6 @@ def clean_rules(bw: np.ndarray, *, simultaneous: bool = False) -> np.ndarray:
     """Remove long internal rulings and remnants of the outside border."""
     h, w = bw.shape
     horizontal = cv.morphologyEx(bw, cv.MORPH_OPEN, np.ones((1, w // 4), np.uint8))
-    # Recognition uses the original sequential removal on its own warp.
     src = bw if simultaneous else cv.subtract(bw, cv.dilate(horizontal, None))
     vertical = cv.morphologyEx(src, cv.MORPH_OPEN, np.ones((h // 4, 1), np.uint8))
     if simultaneous:
@@ -105,8 +104,6 @@ def periodic(
     profile: np.ndarray, low: int, high: int, trace: Trace | None = None, name: str = ""
 ) -> Axis:
     """Score each cell count by its centered first harmonic, normalized by ink."""
-    # A cell center is half a cycle from a boundary. Its coefficient is
-    # negative real, while rules and even harmonics have the opposite sign.
     spectrum = np.fft.rfft(profile)[low : high + 1] / max(1, profile.sum())
     scores = -spectrum.real
     best = int(scores.argmax())
@@ -158,8 +155,6 @@ def inspect(gray: np.ndarray, q: np.ndarray, trace: Trace | None = None) -> Grid
     if trace:
         trace("patch", q=q, patch=patch, binary=binary)
 
-    # Open both directions before erasing crossings. This keeps vertical
-    # lines intact while measuring them even on densely ruled grids.
     bw = clean_rules(binary, simultaneous=True)
     bw[:BORDER_TRIM] = bw[-BORDER_TRIM:] = 0
     bw[:, :BORDER_TRIM] = bw[:, -BORDER_TRIM:] = 0
@@ -183,9 +178,6 @@ def inspect(gray: np.ndarray, q: np.ndarray, trace: Trace | None = None) -> Grid
         if trace:
             trace("reject", reason="weak or ambiguous periodicity")
         return None
-    # The square patch samples the longer lattice more coarsely. Allow a
-    # displacement of 1/16 of the geometric mean pitch on that axis, keeping
-    # the same fractional minimum on the short axis.
     ratio = (x.count / y.count) ** 0.5
     if abs(x.phase) > BASE_PHASE_LIMIT * max(1.0, ratio) or abs(y.phase) > BASE_PHASE_LIMIT * max(
         1.0, 1 / ratio
@@ -255,8 +247,6 @@ def detect(gray: np.ndarray, *, trace: Trace | None = None) -> Grid | None:
                 q = refined
             quads.append((cv.contourArea(q), seen[-1], q))
 
-    # Inner cell blocks can have stronger periodicity than the complete frame.
-    # Inspect large quads first, pruning only after a supported frame exists.
     result = None
     min_area = 0.0
     for area, original, q in sorted(quads, key=lambda quad: -quad[0]):

@@ -1,4 +1,3 @@
-/* Sparse pyramidal Lucas-Kanade, robust pose estimation and occlusion masking. */
 (function(root){
 'use strict';
 const L=root.Lens;
@@ -143,7 +142,6 @@ class Tracker{
      }
     }else{this.votes=[];this.state='LOCK'}
    }else{
-    // Match to the first readable rectification to limit accumulated flow drift.
     let g=this.grid;
     if(this.count%6===0){
      let patch=L.warp(im,g.H,320);
